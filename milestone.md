@@ -197,7 +197,8 @@ The orange `#F15A29` on white passes WCAG AA only for large text (about 3.4:1). 
 - [x] `.env.example` documented (and not ignored by git); `README.md` with setup steps.
 - [x] CI workflow (`.github/workflows/ci.yml`): lint, type-check and build on PRs and on `main`.
 - [x] Local check: lint, type-check and production build pass; `/` is prerendered as static (revalidates daily or on tag).
-- [ ] **Owner:** push to a GitHub repo and protect `main`.
+- [x] Private GitHub repo created and pushed: https://github.com/collinskulei/ilkerin-consulting-website
+- [ ] **Owner:** protect the `main` branch (optional while working solo).
 - [ ] **Owner:** create the Supabase project (eu-central-1), then `supabase link` and `db push --include-seed`, and turn off public sign-up.
 - [ ] **Owner:** import the repo in Vercel, add the Supabase integration, set `NEXT_PUBLIC_SITE_URL`, function region `fra1`.
 - [ ] Generate `src/types/supabase.ts` once linked (`npm run db:types`).
