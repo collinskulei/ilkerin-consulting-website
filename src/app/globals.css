@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* Ilkerin Consulting brand tokens — see milestone.md "Brand guide". */
+@theme {
+  --color-brand: #f15a29;
+  --color-brand-hover: #ff6716;
+  --color-brand-dark: #c9431a; /* small orange text on white (AA contrast) */
+  --color-ink: #23282b; /* logo charcoal */
+  --color-text: #333333;
+  --color-muted: #6b6b6b;
+  --color-line: #e2e2e2;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f7f7f7;
+  --color-gold: #f6bb06;
+}
+
+/* Fonts come from next/font CSS variables set on <html>. */
+@theme inline {
+  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  color: var(--color-ink);
+}

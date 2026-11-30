@@ -1,0 +1,334 @@
+# Ilkerin Consulting: Website Rebuild Milestones
+
+Rebuilding **ilkerinconsulting.com** from WordPress to a Node.js (Next.js) site on **Vercel**, with **Supabase** for data, auth and file storage.
+
+> **How to use this file:** when a milestone is done, tick its boxes, set its status in the tracker to ✅ with the date, and add a line to the [Changelog](#changelog). If scope changes, edit the milestone here first, then build.
+
+---
+
+## Progress tracker
+
+| #  | Milestone                                   | Status        | Completed |
+|----|---------------------------------------------|---------------|-----------|
+| M0 | Discovery and decisions                     | ✅ Done        | 2026-11-30 |
+| M1 | Project setup and deployment pipeline       | 🟡 In progress (code done; waiting on Vercel/Supabase linking) | –         |
+| M2 | Design system and layout                    | ⬜ Not started | –         |
+| M3 | Core pages (static content)                 | ⬜ Not started | –         |
+| M4 | Supabase backend: leads and contact form    | ⬜ Not started | –         |
+| M5 | Insights (blog) and case studies on Supabase | ⬜ Not started | –         |
+| M6 | Admin dashboard (email + password login)    | ⬜ Not started | –         |
+| M7 | SEO, performance and accessibility          | ⬜ Not started | –         |
+| M8 | Content migration, redirects and QA         | ⬜ Not started | –         |
+| M9 | Launch (DNS cutover) and decommission WP    | ⬜ Not started | –         |
+| M10 | Post-launch improvements                   | ⬜ Not started | –         |
+
+Legend: ⬜ Not started · 🟡 In progress · ✅ Done · ⛔ Blocked
+
+---
+
+## Decisions (agreed 30 Nov 2026)
+
+| Topic | Decision |
+|---|---|
+| Brand name | **Ilkerin Consulting**, written this way everywhere (not "ILKERIN", "Consultants" or "Ilkerin" alone) |
+| Contact details | Use the ones already on the website (listed below) |
+| Logo and branding | Use the existing logo files and colours from the website (see Brand guide) |
+| Consultation booking | **Our own form**, stored in Supabase (no Calendly or Cal.com) |
+| Team page | **Yes**, at `/team` |
+| Access | The owner has access to DNS, Vercel and Supabase |
+| Admin | **Admin dashboard with email and password login** (Supabase Auth) |
+
+**Contact details (from the current site):**
+- Phones: +254 722 311 578 (main, used in header and footer), +254 181 625 428, +254 714 172 460, +254 752 588 674. All `tel:` links in `+254…` format.
+- Emails: info@ilkerinconsulting.com (main), info@iacentre.co.ke, labanmolonko@iacentre.co.ke, kamathilimukii@iacentre.co.ke
+- Address: I&A Centre, Regent Court, Block B, Argwings Kodhek Road, P.O Box 13542-00100, Nairobi, Kenya
+- The main phone and email go in the header, footer and structured data. The full list goes on `/contact`. All contact details are editable from the admin dashboard (site settings).
+
+---
+
+## Brand guide (taken from the live site)
+
+**Logo:** a charcoal "ilkerin" wordmark in a geometric sans, with an orange leaf/flame stroke over the "i" and "CONSULTING" in widely spaced orange capitals.
+
+| File (from `/wp-content/uploads/2024/07/`) | Use |
+|---|---|
+| `logo-word.png` (998×299): charcoal wordmark with orange accent | Header on light backgrounds, admin login |
+| `logo-wt.png` (1333×562): white wordmark with orange "CONSULTING" | Footer and dark sections |
+| `ilkerin-transparent-03.png` (1548×786) | Open Graph image and favicon source |
+
+Copy them into `public/brand/`. Commission or trace an SVG version later (nice to have).
+
+**Colours:**
+
+| Token | Hex | Source / use |
+|---|---|---|
+| `brand` (primary) | `#F15A29` | Main accent on the current site (59 uses) and the logo orange. Buttons, links, highlights. |
+| `brand-hover` | `#FF6716` | Hover and active orange, also used on the current site |
+| `ink` | `#23282B` (approx., check against the logo) | Logo charcoal. Headings and dark sections. |
+| `text` | `#333333` | Body text |
+| `muted` | `#777777` | Secondary text |
+| `line` | `#CCCCCC` | Borders |
+| `surface` | `#FFFFFF` / `#F7F7F7` | Backgrounds |
+| `accent-gold` | `#F6BB06` | Small highlights only, such as testimonial stars |
+
+The orange `#F15A29` on white passes WCAG AA only for large text (about 3.4:1). For small orange text or links on white, use a darker shade such as `#C9431A`, or underline the link. White text on orange buttons needs bold, 16px or larger text.
+
+**Fonts:** the current site uses **Open Sans** for body text, with **Cabin 600** and Roboto in some headings. The new site will use **Open Sans** for body text and **Poppins** (600/700) for headings, because it matches the geometric logo lettering. All loaded through `next/font`.
+
+**Client logos for a "trusted by" strip** (already uploaded on the site): AFC, NSSF, PSSF, Liaison, OYE, OYA Microcredit, Aventus, Bamba, Fincorp, Watu, UNJSPF, Utalii, Afrinet Global, Digivante, GFK, KJD, Wintara.
+
+**Tone:** confident, formal and corporate, written for regulated financial institutions.
+
+---
+
+## Current site audit (30 Nov 2026)
+
+**Stack today:** WordPress 7.1.5 with the Salient theme (v16.2.2) and WPBakery Page Builder. Plugins: Contact Form 7, WP Mail SMTP, Akismet, Testimonial Widgets / Trustindex (Google reviews), and a WooCommerce install with no store in use. Current meta description: "Unlock growth and ensure regulatory compliance with Ilkerin Consulting. Trusted corporate finance, technology, and tax advisors for Africa's financial sector."
+
+**Business:** a Nairobi consultancy serving the digital financial services sector (banks, microfinance banks, digital credit providers, pension funds, investment firms and regulators). Its values are Integrity, Innovation, Teamwork and Eco-friendliness.
+
+**Services (4 groups):**
+- **Tax and Compliance:** AML/CTF; ESG IFRS S1 and S2; risk planning and mitigation; regulatory reporting; tax compliance for financial services; new laws and regulations.
+- **People Development:** pension scheme governance; board evaluations and training; tax and financial reporting training; ICT, cybersecurity and data protection training; green finance training for CEOs; team building and workplace mental wellness. The homepage also mentions conflict resolution and mediation, which the services page does not.
+- **Corporate Finance Advisory:** licensing support; capital raising; strategic planning; deal structuring; ESG policy frameworks; due diligence; financial modelling and feasibility studies.
+- **Technology and Data:** ICT system audits; cybersecurity assurance; financial systems QA; data governance; process automation; digital platform and product design.
+
+**Current pages:**
+
+| URL | Content | Plan |
+|---|---|---|
+| `/` | Hero, services overview, industries, testimonials, CTA | Rebuild |
+| `/about-us/` | Mission, values (about 300 words, no team) | Rebuild at `/about` and expand |
+| `/our-capabilities/` | 4 service groups | Rebuild at `/services` plus one page per group |
+| `/contacts/` | Form (name, email, subject, message), phones, emails, address | Rebuild at `/contact` |
+| `/blog/` + 3 posts (2024) | Kenya DFS tax, data protection, pricing | Migrate to `/insights` |
+| `/portfolio/corporate-finance-advisory/` | Copy of a service blurb | Drop, or turn into a real case study |
+| `/category/*` (3) | Blog categories | Migrate as tags or categories |
+| `/sample-page/`, `/corporate-3-news/`, `/corporate-3-landing/` | Theme demo leftovers | Drop (redirect to `/`) |
+| `/shop/`, `/cart/`, `/checkout/`, `/my-account/` | Unused WooCommerce pages | Drop (redirect to `/`) |
+
+**Problems to fix in the rebuild:**
+- The main CTA, "Book a free consultation", links to `/contact-us`, which returns **404**.
+- Contact details don't match. The contacts page lists 4 phone numbers and emails on `iacentre.co.ke`; the footer lists 1 phone number and `info@ilkerinconsulting.com`. The footer `tel:` link has no `+`.
+- The brand name is written four ways: "ILKERIN Consulting", "Ilkerin Consulting", "ILKERIN Consultants" and "Ilkerin".
+- No blog posts since Aug 2024. One slug has a typo (`pricing-for-digital-financila-products`). Posts are credited to "admin".
+- The form's submit button has no label (it shows as "Δ"), and "Your message" is marked optional.
+- No team page, no social links, no booking flow, and only one thin portfolio item.
+- Heading levels are inconsistent (H4 used for page sections), demo and WooCommerce pages are in the sitemap, and the `#about` and `#services` anchors may be dead.
+- The WordPress tagline is still "Premium consulting".
+
+---
+
+## Target architecture
+
+| Concern | Choice | Why |
+|---|---|---|
+| Framework | **Next.js (App Router) + TypeScript** | Made by Vercel, so the platform supports it best. Gives static generation, ISR, Server Actions and route handlers. |
+| Styling | Tailwind CSS + a small component library (e.g. shadcn/ui) | Fast to build, consistent, small CSS bundle |
+| Hosting | **Vercel** | Preview deploy for every PR, edge CDN, image optimisation, Analytics and Speed Insights |
+| Database | **Supabase Postgres** | Stores leads, posts, case studies, testimonials and newsletter subscribers |
+| Auth | **Supabase Auth, email and password** | Admin dashboard only. The public site needs no login. Public sign-up is turned off; admins are invited. |
+| Files | **Supabase Storage** | Blog images, case-study PDFs, team photos |
+| Supabase client | `@supabase/ssr` | Works with server components, middleware and cookies |
+| Email | Resend (or Supabase Edge Function + SMTP) | Emails the team about each new lead and confirms receipt to the sender |
+| Spam protection | Cloudflare Turnstile + honeypot + rate limit | Takes over Akismet's job |
+| Analytics | Vercel Web Analytics (+ optional GA4) | Cookieless by default |
+
+**Vercel and Supabase settings:**
+- Connect the two with the **Supabase Vercel integration**, which syncs environment variables to Production, Preview and Development.
+- Put the Vercel function region and the Supabase project region close together (for example Vercel `fra1` with Supabase `eu-central-1`), and check latency from Nairobi.
+- Make marketing pages fully static. Render blog and case-study pages with **ISR** and on-demand revalidation (`revalidateTag`) so an admin publish shows up straight away.
+- Write forms as **Server Actions** that use the anon key, with Row Level Security set to insert only. Keep the `service_role` key server-side, and use it only in admin route handlers.
+- Use `next/image` with Supabase Storage added as a remote pattern, and `next/font` for self-hosted fonts.
+- Keep redirects in `next.config` (or `vercel.json`) so they are versioned with the code.
+- Use a separate Supabase project, or a Supabase branch, for Preview so test leads don't mix with real ones.
+
+**Planned sitemap:**
+```
+/                      Home
+/about                 About, mission, values
+/team                  Team members (managed from the dashboard)
+/services              All service groups
+/services/[slug]       tax-compliance | people-development | corporate-finance | technology-data
+/industries            Banks & MFBs, DCPs, pensions & investment, regulators
+/insights              Blog index (+ /insights/category/[slug])
+/insights/[slug]       Article
+/case-studies          (once there is real content)
+/contact               Contact form, map, details
+/book-consultation     Free consultation request form (our own)
+/privacy               Privacy policy (needed under Kenya's Data Protection Act 2019)
+/admin/login           Email + password login
+/admin/*               Protected dashboard (see M6)
+```
+
+**Planned Supabase tables** (RLS on for all of them):
+- `leads`: id, type (`contact` or `consultation`), name, email, phone, company, job_title, service_interest, preferred_date, preferred_time, meeting_mode (in person, video or phone), message, source_page, utm_*, status (new, contacted, scheduled, won, lost), assigned_to, notes, created_at. Anyone can insert; only admins can select or update.
+- `team_members`: id, name, role, bio, photo_url, email, linkedin_url, sort_order, is_published.
+- `site_settings`: one row holding contact phones, emails, address, social links, and homepage hero text, editable from the dashboard.
+- `clients`: logo strip (name, logo_url, sort_order, is_published).
+- `audit_log`: who changed what in the dashboard, and when.
+- `posts`: id, slug, title, excerpt, body (MDX or rich text), cover_image, category_id, author_id, status (draft/published), published_at, seo_title, seo_description. Anyone can read published posts.
+- `categories`, `authors` (team members), `case_studies`, `testimonials`, `newsletter_subscribers`.
+- `profiles`: maps `auth.users` to a full name and a role (`admin` or `editor`). Admins manage everything, including users and settings; editors manage content only.
+
+---
+
+## M0: Discovery and decisions ✅
+- [x] Audit the live site (pages, services, tech, problems). See above.
+- [x] Brand name: **Ilkerin Consulting**.
+- [x] Contact details: keep the ones on the current website.
+- [x] Logo, colours and fonts taken from the current website (see Brand guide).
+- [x] Consultation booking: our own form.
+- [x] Team page: yes.
+- [x] Blog editor: in the admin dashboard, stored in Supabase.
+- [x] Admin: dashboard with email and password login.
+- [x] Owner has access to DNS, Vercel and Supabase.
+
+**Still needed from the owner (does not block M1):**
+- Team bios and photos. **Placeholders are used for now** (placeholder names, roles, bios and avatar images, clearly marked in the dashboard) and are swapped for real content through the dashboard when ready.
+- A full WordPress backup (database and `wp-content/uploads`) before the DNS cutover in M9.
+
+## M1: Project setup and deployment pipeline 🟡
+- [x] Next.js 16.4 (App Router, Cache Components, Turbopack), TypeScript, ESLint, Tailwind v4; Node `>=22` in `engines`.
+- [x] Supabase clients: cookie-less public client (works inside `'use cache'`), cookie-aware server client, browser client, and `src/proxy.ts` that refreshes the session on `/admin/*` only.
+- [x] First migration `supabase/migrations/20261130000000_init.sql`: `profiles` (admin/editor roles, auto-created on invite), `site_settings` (single row), role helper functions, RLS on everything. `supabase/seed.sql` loads the current contact details.
+- [x] "Hello Ilkerin" page reads `site_settings` through a cached function (`cacheTag('site-settings')`), with a fallback to the website's details when Supabase isn't connected.
+- [x] Brand tokens, Open Sans and Poppins, and logos in `public/brand/` (started early from M2).
+- [x] `.env.example` documented (and not ignored by git); `README.md` with setup steps.
+- [x] CI workflow (`.github/workflows/ci.yml`): lint, type-check and build on PRs and on `main`.
+- [x] Local check: lint, type-check and production build pass; `/` is prerendered as static (revalidates daily or on tag).
+- [ ] **Owner:** push to a GitHub repo and protect `main`.
+- [ ] **Owner:** create the Supabase project (eu-central-1), then `supabase link` and `db push --include-seed`, and turn off public sign-up.
+- [ ] **Owner:** import the repo in Vercel, add the Supabase integration, set `NEXT_PUBLIC_SITE_URL`, function region `fra1`.
+- [ ] Generate `src/types/supabase.ts` once linked (`npm run db:types`).
+
+**Done when:** a "Hello Ilkerin" page is live on a `*.vercel.app` URL and reads one row from Supabase.
+
+## M2: Design system and layout ⬜
+- [ ] Brand tokens from the Brand guide (`brand` #F15A29, `ink`, `text`, `muted`, etc.) in the Tailwind theme.
+- [ ] Open Sans (body) and Poppins (headings) loaded with `next/font`.
+- [ ] Logo files copied into `public/brand/`; favicon and app icons generated from the logo.
+- [ ] Header with responsive nav and the colour logo, footer with the white logo and main contact details, and a CTA band.
+- [ ] Reusable components: Button, Card, Section, ServiceCard, Testimonial, Form fields.
+- [ ] Light-touch motion that respects `prefers-reduced-motion`.
+
+**Done when:** the layout and components look right on mobile, tablet and desktop in a preview deploy.
+
+## M3: Core pages (static content) ⬜
+- [ ] Home: hero, value proposition, 4 service groups, industries, client logo strip, testimonials, CTA.
+- [ ] About: mission, values, story.
+- [ ] Team page (`/team`): grid of team members with photo, role, short bio and LinkedIn link, read from `team_members`. Seed with **placeholder** members (for example "Team Member, Senior Consultant", neutral avatar) until real bios and photos arrive.
+- [ ] Services index plus 4 service detail pages (content held in typed config or MDX).
+- [ ] Industries page.
+- [ ] Contact page layout with the agreed details and a map embed (form wired up in M4).
+- [ ] Privacy policy page.
+- [ ] Custom 404 page.
+
+**Done when:** every public page in the planned sitemap exists with final or near-final copy.
+
+## M4: Supabase backend: leads and contact form ⬜
+- [ ] Migration for the `leads` table, with an RLS policy that lets `anon` insert only.
+- [ ] Contact form as a Server Action, validated with Zod. Fields: name, email, phone, company, service of interest, message (required). The submit button has a proper label.
+- [ ] Turnstile, honeypot and per-IP rate limit.
+- [ ] Email to the team plus an auto-reply to the sender (Resend, or a Supabase Edge Function triggered by a database webhook).
+- [ ] UTM and source-page capture.
+- [ ] "Book a free consultation" form at `/book-consultation`: name, email, phone, company, job title, service of interest, preferred date and time, meeting mode (in person, video or phone), short description of the need. Saved as `leads.type = 'consultation'`; the team gets an email and the client gets a confirmation that says the team will confirm the slot.
+- [ ] Every "Book a free consultation" button on the site points to `/book-consultation` (fixes the current 404).
+- [ ] Optional: newsletter signup into `newsletter_subscribers` with double opt-in.
+
+**Done when:** a test submission from the preview site appears in Supabase and both emails arrive.
+
+## M5: Insights (blog) and case studies on Supabase ⬜
+- [ ] Tables: `posts`, `categories`, `authors`, `case_studies`, `testimonials`, with RLS so the public can only read published rows.
+- [ ] `/insights` index with category filter and pagination; `/insights/[slug]` with related posts.
+- [ ] ISR plus on-demand revalidation when content changes.
+- [ ] Article schema (JSON-LD), reading time, share links.
+- [ ] Images in a Supabase Storage bucket, served through `next/image`.
+
+**Done when:** the 3 existing posts render from Supabase, and publishing a new post makes it visible within seconds.
+
+## M6: Admin dashboard (email + password login) ⬜
+**Login and security**
+- [ ] `/admin/login` page in the Ilkerin branding: email and password (Supabase Auth `signInWithPassword`).
+- [ ] "Forgot password" flow (reset email, then a `/admin/reset-password` page) and a change-password page in the dashboard.
+- [ ] Public sign-up turned off in Supabase. New admins are invited from the dashboard (Admin role only).
+- [ ] Every `/admin/*` route protected by middleware that refreshes the session, plus a server-side role check (`profiles.role`) on every action.
+- [ ] Minimum password length of 10, Supabase leaked-password protection on, rate limit on login attempts.
+- [ ] Optional: two-factor login with an authenticator app (Supabase MFA, TOTP).
+- [ ] Admin routes set to `noindex` and excluded from the sitemap.
+
+**Dashboard sections**
+- [ ] **Overview:** new leads this week and month, consultation requests waiting for a reply, latest submissions, published post count.
+- [ ] **Leads and consultations:** table with search and filters (type, status, service, date); detail view; change status, assign to a team member, add notes; export CSV.
+- [ ] **Insights (blog):** list, create and edit posts (rich-text editor), draft, preview, publish or unpublish, cover image upload, category, author, SEO title and description.
+- [ ] **Team:** add, edit, reorder, publish or hide team members; photo upload.
+- [ ] **Testimonials, case studies and client logos:** add, edit, reorder, publish or hide.
+- [ ] **Site settings:** phones, emails, address, social links, homepage hero text.
+- [ ] **Users (Admin role only):** invite, change role, deactivate.
+- [ ] **Activity log:** who changed what and when.
+- [ ] Saving content revalidates the affected public pages straight away.
+- [ ] Works on mobile, so leads can be checked from a phone.
+
+**Done when:** a non-technical staff member can log in with email and password, publish a post, update the team page and handle a consultation request without developer help.
+
+## M7: SEO, performance and accessibility ⬜
+- [ ] Per-page `metadata` (titles in normal case, not ALL CAPS) and unique meta descriptions.
+- [ ] Generated `sitemap.ts` and `robots.ts`; demo, shop and admin pages excluded.
+- [ ] JSON-LD: Organization / ProfessionalService (Nairobi address, phone), Breadcrumbs, Article.
+- [ ] Open Graph and Twitter images (generated with `next/og`).
+- [ ] Correct heading hierarchy (one H1, then H2 and H3 in order).
+- [ ] Lighthouse score of 95 or more for Performance, SEO, Accessibility and Best Practices on mobile.
+- [ ] WCAG 2.1 AA: contrast, focus states, labelled form controls, alt text.
+- [ ] Vercel Analytics and Speed Insights turned on.
+
+**Done when:** Lighthouse and accessibility checks pass on the preview build.
+
+## M8: Content migration, redirects and QA ⬜
+- [ ] Export the 3 posts and their images from the WP REST API into Supabase. Fix the `financila` slug typo and refile the data-compliance post under the right category.
+- [ ] Re-check figures in the old posts before republishing (for example excise duty rates).
+- [ ] Permanent (301) redirect map:
+  - `/about-us/` → `/about`
+  - `/our-capabilities/` → `/services`
+  - `/contacts/`, `/contact-us` → `/contact`
+  - `/blog/` → `/insights`
+  - `/2024/08/02/navigating-taxes-for-digital-credit-providers/` → `/insights/navigating-taxes-for-digital-credit-providers`
+  - `/2024/08/02/data-compliance-and-governance/` → `/insights/data-compliance-and-governance`
+  - `/2024/06/23/pricing-for-digital-financila-products/` → `/insights/pricing-for-digital-financial-products`
+  - `/category/:slug/` → `/insights/category/:slug`
+  - `/portfolio/:slug/` → `/case-studies` (or `/services/corporate-finance`)
+  - `/sample-page/`, `/corporate-3-*`, `/shop/`, `/cart/`, `/checkout/`, `/my-account/`, `/home` → `/`
+- [ ] Link checker run with no broken links.
+- [ ] Cross-browser and device testing; form tested from start to finish.
+- [ ] Stakeholders approve the copy.
+
+**Done when:** every old URL resolves (directly or through a redirect) and the stakeholders have signed off.
+
+## M9: Launch (DNS cutover) and decommission WP ⬜
+- [ ] Lower DNS TTL 24–48 hours before cutover.
+- [ ] Add `ilkerinconsulting.com` and `www` in Vercel and pick one canonical host (redirect the other).
+- [ ] Keep MX, SPF, DKIM and DMARC email records unchanged, and confirm that email still works after cutover.
+- [ ] Switch Supabase and email services to production keys; set Auth site URL and redirect URLs (password reset, invites) to the production domain.
+- [ ] Create the first Admin account(s) in production and test login and password reset.
+- [ ] Take a full WordPress backup before cutover.
+- [ ] Submit the new sitemap in Google Search Console and Bing Webmaster Tools.
+- [ ] Watch 404s and form submissions for 2 weeks.
+- [ ] Archive the WordPress backup, then cancel the old hosting.
+
+**Done when:** the production domain serves the Next.js site, email still works and nothing regresses for 14 days.
+
+## M10: Post-launch improvements ⬜
+- [ ] Regular publishing schedule for Insights.
+- [ ] Real case studies (anonymised if needed).
+- [ ] Gated downloads (guides and checklists) that capture leads in Supabase.
+- [ ] Newsletter sends.
+- [ ] CRM sync for leads (for example Zoho CRM) through a Supabase webhook.
+- [ ] Optional Swahili version.
+
+---
+
+## Changelog
+| Date | Milestone | Note |
+|---|---|---|
+| 2026-11-30 | M0 | Audited the live WordPress site and wrote the rebuild plan. |
+| 2026-11-30 | M0 ✅ | Decisions agreed: brand name "Ilkerin Consulting", keep the site's contact details and branding, our own consultation form, a team page, and an admin dashboard with email and password login. Brand guide taken from the live site (orange #F15A29, charcoal wordmark, Open Sans and Poppins). |
+| 2026-11-30 | M1 🟡 | Project scaffolded (Next.js 16.4, Supabase SSR, Tailwind v4), first DB migration and seed, cached site-settings read, CI workflow, README. Build passes locally. Team content will use placeholders. Waiting on GitHub, Vercel and Supabase linking. |
