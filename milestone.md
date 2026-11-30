@@ -11,7 +11,7 @@ Rebuilding **ilkerinconsulting.com** from WordPress to a Node.js (Next.js) site 
 | #  | Milestone                                   | Status        | Completed |
 |----|---------------------------------------------|---------------|-----------|
 | M0 | Discovery and decisions                     | ✅ Done        | 2026-11-30 |
-| M1 | Project setup and deployment pipeline       | 🟡 In progress (code done; waiting on Vercel/Supabase linking) | –         |
+| M1 | Project setup and deployment pipeline       | ✅ Done        | 2026-11-30 |
 | M2 | Design system and layout                    | ⬜ Not started | –         |
 | M3 | Core pages (static content)                 | ⬜ Not started | –         |
 | M4 | Supabase backend: leads and contact form    | ⬜ Not started | –         |
@@ -188,7 +188,9 @@ The orange `#F15A29` on white passes WCAG AA only for large text (about 3.4:1). 
 - Team bios and photos. **Placeholders are used for now** (placeholder names, roles, bios and avatar images, clearly marked in the dashboard) and are swapped for real content through the dashboard when ready.
 - A full WordPress backup (database and `wp-content/uploads`) before the DNS cutover in M9.
 
-## M1: Project setup and deployment pipeline 🟡
+## M1: Project setup and deployment pipeline ✅
+Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data source: Supabase ✓". The two owner items below are small settings that are carried over and don't block M2.
+
 - [x] Next.js 16.4 (App Router, Cache Components, Turbopack), TypeScript, ESLint, Tailwind v4; Node `>=22` in `engines`.
 - [x] Supabase clients: cookie-less public client (works inside `'use cache'`), cookie-aware server client, browser client, and `src/proxy.ts` that refreshes the session on `/admin/*` only.
 - [x] First migration `supabase/migrations/20261130000000_init.sql`: `profiles` (admin/editor roles, auto-created on invite), `site_settings` (single row), role helper functions, RLS on everything. `supabase/seed.sql` loads the current contact details.
@@ -336,3 +338,4 @@ The orange `#F15A29` on white passes WCAG AA only for large text (about 3.4:1). 
 | 2026-11-30 | M0 | Audited the live WordPress site and wrote the rebuild plan. |
 | 2026-11-30 | M0 ✅ | Decisions agreed: brand name "Ilkerin Consulting", keep the site's contact details and branding, our own consultation form, a team page, and an admin dashboard with email and password login. Brand guide taken from the live site (orange #F15A29, charcoal wordmark, Open Sans and Poppins). |
 | 2026-11-30 | M1 🟡 | Project scaffolded (Next.js 16.4, Supabase SSR, Tailwind v4), first DB migration and seed, cached site-settings read, CI workflow, README. Build passes locally. Team content will use placeholders. Waiting on GitHub, Vercel and Supabase linking. |
+| 2026-11-30 | M1 ✅ | Repo transferred to tuqueconsulting1 (public), Vercel deploying from `main`, Supabase migration and seed applied. Live page reads site settings from Supabase. |
