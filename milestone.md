@@ -197,7 +197,8 @@ The orange `#F15A29` on white passes WCAG AA only for large text (about 3.4:1). 
 - [x] `.env.example` documented (and not ignored by git); `README.md` with setup steps.
 - [x] CI workflow (`.github/workflows/ci.yml`): lint, type-check and build on PRs and on `main`.
 - [x] Local check: lint, type-check and production build pass; `/` is prerendered as static (revalidates daily or on tag).
-- [x] Private GitHub repo created and pushed: https://github.com/collinskulei/ilkerin-consulting-website
+- [x] GitHub repo created and pushed: https://github.com/collinskulei/ilkerin-consulting-website. Made **public** on 2026-11-30 so the Vercel Hobby project (Tuque account) can deploy commits from collaborators. Never commit secrets; keys live only in Vercel and Supabase.
+- [x] Supabase project `topvdomgrjnksohcoivr` linked to the repo through the Supabase GitHub integration (check runs on each push).
 - [ ] **Owner:** protect the `main` branch (optional while working solo).
 - [ ] **Owner:** create the Supabase project (eu-central-1), then `supabase link` and `db push --include-seed`, and turn off public sign-up.
 - [ ] **Owner:** import the repo in Vercel, add the Supabase integration, set `NEXT_PUBLIC_SITE_URL`, function region `fra1`.
