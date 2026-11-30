@@ -36,7 +36,12 @@ export const defaultSiteSettings: SiteSettings = {
   heroSubtitle: "Your trusted navigator in the ever-changing financial landscape.",
 };
 
-export type SiteSettingsResult = { settings: SiteSettings; source: "supabase" | "fallback" };
+export type SiteSettingsResult = {
+  settings: SiteSettings;
+  source: "supabase" | "fallback";
+  /** Why the fallback was used (diagnostics for the M1 placeholder page). */
+  reason?: string;
+};
 
 /**
  * Cached for all visitors; the dashboard calls revalidateTag(SITE_SETTINGS_TAG, "max")
@@ -47,7 +52,13 @@ export async function getSiteSettings(): Promise<SiteSettingsResult> {
   cacheTag(SITE_SETTINGS_TAG);
   cacheLife("days");
 
-  if (!isSupabaseConfigured) return { settings: defaultSiteSettings, source: "fallback" };
+  if (!isSupabaseConfigured) {
+    return {
+      settings: defaultSiteSettings,
+      source: "fallback",
+      reason: "Supabase env vars missing in this build",
+    };
+  }
 
   const { data, error } = await createPublicClient()
     .from("site_settings")
@@ -59,7 +70,13 @@ export async function getSiteSettings(): Promise<SiteSettingsResult> {
 
   if (error || !data) {
     console.error("[site-settings] falling back to defaults:", error?.message ?? "no row");
-    return { settings: defaultSiteSettings, source: "fallback" };
+    return {
+      settings: defaultSiteSettings,
+      source: "fallback",
+      reason: error
+        ? `query failed: ${error.code ?? ""} ${error.message}`.trim()
+        : "site_settings row missing (seed not loaded)",
+    };
   }
 
   const d = defaultSiteSettings;

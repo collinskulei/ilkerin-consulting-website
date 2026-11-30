@@ -4,7 +4,7 @@ import { getSiteSettings, telHref } from "@/lib/site-settings";
 // M1 "Hello Ilkerin" page: proves the build, brand tokens and Supabase read work.
 // Replaced by the real homepage in M3.
 export default async function Home() {
-  const { settings, source } = await getSiteSettings();
+  const { settings, source, reason } = await getSiteSettings();
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-8 px-4 py-16 text-center">
@@ -31,7 +31,7 @@ export default async function Home() {
         .
       </p>
       <span className="rounded bg-ink px-3 py-1 text-xs font-medium text-white">
-        Data source: {source === "supabase" ? "Supabase ✓" : "fallback (Supabase not connected)"}
+        Data source: {source === "supabase" ? "Supabase ✓" : `fallback (${reason})`}
       </span>
     </main>
   );
