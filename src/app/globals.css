@@ -2,9 +2,11 @@
 
 /* Ilkerin Consulting brand tokens — see milestone.md "Brand guide". */
 @theme {
-  --color-brand: #f15a29;
-  --color-brand-hover: #ff6716;
-  --color-brand-dark: #c9431a; /* small orange text on white (AA contrast) */
+  /* Contrast checked: brand-dark on white 4.88:1, brand-light on ink 5.11:1. */
+  --color-brand: #f15a29; /* accents, icons, borders, large display text */
+  --color-brand-light: #ff6716; /* orange text/links on dark (ink) backgrounds */
+  --color-brand-dark: #c9431a; /* buttons with white text; orange text on white */
+  --color-brand-darker: #a83815; /* hover for brand-dark */
   --color-ink: #23282b; /* logo charcoal */
   --color-text: #333333;
   --color-muted: #6b6b6b;
@@ -20,16 +22,35 @@
   --font-heading: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 }
 
-body {
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-}
+/* Base styles live in the base layer so Tailwind utilities (e.g. text-white) can override them. */
+@layer base {
+  body {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
 
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-heading);
-  color: var(--color-ink);
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    color: var(--color-ink);
+  }
+
+  /* Visible keyboard focus everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  html {
+    scroll-padding-top: 6rem; /* keep anchored headings clear of the sticky header */
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
 }

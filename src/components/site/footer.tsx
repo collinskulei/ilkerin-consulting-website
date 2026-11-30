@@ -1,0 +1,112 @@
+import Image from "next/image";
+import Link from "next/link";
+import { cacheLife } from "next/cache";
+import type { ReactNode } from "react";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { Container } from "@/components/ui/container";
+import { services } from "@/content/site";
+import { getSiteSettings, telHref } from "@/lib/site-settings";
+
+const companyLinks = [
+  { href: "/about", label: "About us" },
+  { href: "/team", label: "Our team" },
+  { href: "/industries", label: "Industries" },
+  { href: "/insights", label: "Insights" },
+  { href: "/contact", label: "Contact" },
+  { href: "/book-consultation", label: "Book a free consultation" },
+];
+
+async function CopyrightYear() {
+  "use cache";
+  cacheLife("days");
+  return <>{new Date().getFullYear()}</>;
+}
+
+export async function Footer() {
+  const { settings } = await getSiteSettings();
+
+  return (
+    <footer className="bg-ink text-white/75">
+      <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr] lg:py-16">
+        <div>
+          <Image
+            src="/brand/logo-white.png"
+            alt={settings.companyName}
+            width={1333}
+            height={562}
+            className="h-14 w-auto"
+          />
+          <p className="mt-5 max-w-xs text-sm leading-relaxed">{settings.tagline}.</p>
+        </div>
+
+        <FooterColumn title="Services">
+          {services.map((s) => (
+            <FooterLink key={s.slug} href={`/services/${s.slug}`}>
+              {s.title}
+            </FooterLink>
+          ))}
+        </FooterColumn>
+
+        <FooterColumn title="Company">
+          {companyLinks.map((l) => (
+            <FooterLink key={l.href} href={l.href}>
+              {l.label}
+            </FooterLink>
+          ))}
+        </FooterColumn>
+
+        <div>
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-white">Contact</h2>
+          <ul className="mt-4 space-y-3 text-sm">
+            <li className="flex gap-3">
+              <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-light" />
+              <span>{settings.address}</span>
+            </li>
+            <li>
+              <a href={telHref(settings.primaryPhone)} className="flex gap-3 hover:text-white">
+                <Phone aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-light" />
+                {settings.primaryPhone}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${settings.primaryEmail}`} className="flex gap-3 break-all hover:text-white">
+                <Mail aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-light" />
+                {settings.primaryEmail}
+              </a>
+            </li>
+          </ul>
+        </div>
+      </Container>
+
+      <div className="border-t border-white/10">
+        <Container className="flex flex-col gap-2 py-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © <CopyrightYear /> {settings.companyName}. All rights reserved.
+          </p>
+          <Link href="/privacy" className="hover:text-white">
+            Privacy policy
+          </Link>
+        </Container>
+      </div>
+    </footer>
+  );
+}
+
+function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <h2 className="text-sm font-semibold uppercase tracking-wider text-white">{title}</h2>
+      <ul className="mt-4 space-y-2.5 text-sm">{children}</ul>
+    </div>
+  );
+}
+
+function FooterLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <li>
+      <Link href={href} className="hover:text-white">
+        {children}
+      </Link>
+    </li>
+  );
+}

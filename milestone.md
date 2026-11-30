@@ -12,7 +12,7 @@ Rebuilding **ilkerinconsulting.com** from WordPress to a Node.js (Next.js) site 
 |----|---------------------------------------------|---------------|-----------|
 | M0 | Discovery and decisions                     | ✅ Done        | 2026-11-30 |
 | M1 | Project setup and deployment pipeline       | ✅ Done        | 2026-11-30 |
-| M2 | Design system and layout                    | ⬜ Not started | –         |
+| M2 | Design system and layout                    | 🟡 In review (PR preview) | –         |
 | M3 | Core pages (static content)                 | ⬜ Not started | –         |
 | M4 | Supabase backend: leads and contact form    | ⬜ Not started | –         |
 | M5 | Insights (blog) and case studies on Supabase | ⬜ Not started | –         |
@@ -210,13 +210,20 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 
 **Done when:** a "Hello Ilkerin" page is live on a `*.vercel.app` URL and reads one row from Supabase.
 
-## M2: Design system and layout ⬜
-- [ ] Brand tokens from the Brand guide (`brand` #F15A29, `ink`, `text`, `muted`, etc.) in the Tailwind theme.
-- [ ] Open Sans (body) and Poppins (headings) loaded with `next/font`.
-- [ ] Logo files copied into `public/brand/`; favicon and app icons generated from the logo.
-- [ ] Header with responsive nav and the colour logo, footer with the white logo and main contact details, and a CTA band.
-- [ ] Reusable components: Button, Card, Section, ServiceCard, Testimonial, Form fields.
-- [ ] Light-touch motion that respects `prefers-reduced-motion`.
+## M2: Design system and layout 🟡
+- [x] Brand tokens in the Tailwind theme (`src/app/globals.css`), with contrast checked: white text sits on `brand-dark` #C9431A (4.88:1) because white on #F15A29 is only 3.37:1. The brand orange stays for accents, icons and borders; `brand-light` #FF6716 is for orange text on dark (5.11:1).
+- [x] Open Sans (body) and Poppins (headings) loaded with `next/font`.
+- [x] Logos in `public/brand/`; favicon and Apple icon generated from the logo's "i" and leaf (`scripts/generate-icons.mjs`).
+- [x] Header: contact bar (tablet and up), sticky main bar with colour logo, desktop nav with a Services dropdown (opens on hover or keyboard focus), consultation button, and a mobile menu (Escape closes it, `aria-expanded`, active-page highlighting).
+- [x] Footer with white logo, Services, Company and Contact columns (from `site_settings`), copyright and privacy link.
+- [x] CTA band (consultation button and click-to-call).
+- [x] Components: Container, Section (white, alt, ink), Button and ButtonLink (5 variants, 3 sizes), Card, ServiceCard, TestimonialCard, form Field, Input, Select and Textarea (labels, required and optional markers, hint and error text).
+- [x] Accessibility basics: skip-to-content link, visible focus outline, base styles in `@layer base` so utilities override them.
+- [x] Motion: colour and opacity transitions only, all `motion-safe`; smooth scrolling only when reduced motion is off.
+- [x] Shared content in `src/content/site.ts` (services, industries, nav); public pages in the `(site)` route group so the admin dashboard can have its own layout.
+- [x] Interim homepage built from the components, plus a hidden `/styleguide` page (noindex) for review.
+- [x] Checked locally in Chrome at 390px (phone), 820px (tablet) and 1440px (desktop): no horizontal scroll, mobile menu and dropdown work. Nav links to pages built in M3 return 404 until then.
+- [ ] Owner review of the Vercel preview (PR), then merge.
 
 **Done when:** the layout and components look right on mobile, tablet and desktop in a preview deploy.
 
