@@ -12,8 +12,8 @@ Rebuilding **ilkerinconsulting.com** from WordPress to a Node.js (Next.js) site 
 |----|---------------------------------------------|---------------|-----------|
 | M0 | Discovery and decisions                     | ✅ Done        | 2026-11-30 |
 | M1 | Project setup and deployment pipeline       | ✅ Done        | 2026-11-30 |
-| M2 | Design system and layout                    | 🟡 In review (PR preview) | –         |
-| M3 | Core pages (static content)                 | ⬜ Not started | –         |
+| M2 | Design system and layout                    | ✅ Done        | 2026-12-01 |
+| M3 | Core pages (static content)                 | 🟡 In review (PR preview) | –         |
 | M4 | Supabase backend: leads and contact form    | ⬜ Not started | –         |
 | M5 | Insights (blog) and case studies on Supabase | ⬜ Not started | –         |
 | M6 | Admin dashboard (email + password login)    | ⬜ Not started | –         |
@@ -210,7 +210,7 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 
 **Done when:** a "Hello Ilkerin" page is live on a `*.vercel.app` URL and reads one row from Supabase.
 
-## M2: Design system and layout 🟡
+## M2: Design system and layout ✅
 - [x] Brand tokens in the Tailwind theme (`src/app/globals.css`), with contrast checked: white text sits on `brand-dark` #C9431A (4.88:1) because white on #F15A29 is only 3.37:1. The brand orange stays for accents, icons and borders; `brand-light` #FF6716 is for orange text on dark (5.11:1).
 - [x] Open Sans (body) and Poppins (headings) loaded with `next/font`.
 - [x] Logos in `public/brand/`; favicon and Apple icon generated from the logo's "i" and leaf (`scripts/generate-icons.mjs`).
@@ -223,19 +223,26 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 - [x] Shared content in `src/content/site.ts` (services, industries, nav); public pages in the `(site)` route group so the admin dashboard can have its own layout.
 - [x] Interim homepage built from the components, plus a hidden `/styleguide` page (noindex) for review.
 - [x] Checked locally in Chrome at 390px (phone), 820px (tablet) and 1440px (desktop): no horizontal scroll, mobile menu and dropdown work. Nav links to pages built in M3 return 404 until then.
-- [ ] Owner review of the Vercel preview (PR), then merge.
+- [x] Owner reviewed the Vercel preview; PR #1 merged on 2026-12-01.
 
 **Done when:** the layout and components look right on mobile, tablet and desktop in a preview deploy.
 
-## M3: Core pages (static content) ⬜
-- [ ] Home: hero, value proposition, 4 service groups, industries, client logo strip, testimonials, CTA.
-- [ ] About: mission, values, story.
-- [ ] Team page (`/team`): grid of team members with photo, role, short bio and LinkedIn link, read from `team_members`. Seed with **placeholder** members (for example "Team Member, Senior Consultant", neutral avatar) until real bios and photos arrive.
-- [ ] Services index plus 4 service detail pages (content held in typed config or MDX).
-- [ ] Industries page.
-- [ ] Contact page layout with the agreed details and a map embed (form wired up in M4).
-- [ ] Privacy policy page.
-- [ ] Custom 404 page.
+## M3: Core pages (static content) 🟡
+- [x] Home: hero with a "What we do" panel, the 4 service groups, industries with taglines, our approach and values, client logo grid (20 logos from the current site), 3 testimonials (Watu, Aventus, Fincorp), CTA. The temporary "Data source" badge is removed.
+- [x] About: who we are, approach, mission, values (with icons), who we work with, client logos.
+- [x] Team page (`/team`): reads `team_members` (new migration `20261201000000_team_members.sql` with RLS and 6 **placeholder** members marked `is_placeholder`). Cards show initials until photos are uploaded. Falls back to the same placeholders if the table is unreachable.
+- [x] Services index plus 4 service detail pages (`/services/[slug]`, prerendered with `generateStaticParams`): description, everything offered, "who this is for", other services.
+- [x] Industries page with relevant services for each sector.
+- [x] Contact page: all phones and emails, address, Google Map pinned to I & A Centre, directions link from the old site, consultation box. The form is added in M4.
+- [x] Interim `/book-consultation` page (how it works, call or email); the booking form replaces it in M4.
+- [x] Interim `/insights` page linking to the 3 existing articles; replaced by Supabase-backed posts in M5.
+- [x] Privacy policy page (**draft under Kenya's Data Protection Act 2019, needs legal review before launch**).
+- [x] Custom 404 with header and footer, "Page not found" title and `noindex`. Under Cache Components the first visit to an unknown service URL can stream with status 200 (still `noindex`); later visits return 404.
+- [x] Per-page titles, meta descriptions and canonical URLs.
+- [x] Copy reused from the current site. **New draft copy for review:** value descriptions, card summaries, page intros, "How it works" steps, privacy policy.
+- [x] Checked in Chrome at 390px and 1440px: every page returns 200 with one H1, no horizontal scroll, no broken images, no failed requests.
+- [ ] **Owner:** apply the team migration in Supabase (SQL Editor, or automatic if "Deploy to production" is on).
+- [ ] **Owner:** review the copy marked above and the Vercel preview, then merge.
 
 **Done when:** every public page in the planned sitemap exists with final or near-final copy.
 
@@ -346,3 +353,5 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 | 2026-11-30 | M0 ✅ | Decisions agreed: brand name "Ilkerin Consulting", keep the site's contact details and branding, our own consultation form, a team page, and an admin dashboard with email and password login. Brand guide taken from the live site (orange #F15A29, charcoal wordmark, Open Sans and Poppins). |
 | 2026-11-30 | M1 🟡 | Project scaffolded (Next.js 16.4, Supabase SSR, Tailwind v4), first DB migration and seed, cached site-settings read, CI workflow, README. Build passes locally. Team content will use placeholders. Waiting on GitHub, Vercel and Supabase linking. |
 | 2026-11-30 | M1 ✅ | Repo transferred to tuqueconsulting1 (public), Vercel deploying from `main`, Supabase migration and seed applied. Live page reads site settings from Supabase. |
+| 2026-12-01 | M2 ✅ | Design system, header, footer and components merged (PR #1). |
+| 2026-12-01 | M3 🟡 | All core pages built with copy from the current site, client logos, testimonials and a placeholder team. In review (PR #2). |
