@@ -39,6 +39,96 @@ export type Database = {
   }
   public: {
     Tables: {
+      leads: {
+        Row: {
+          assigned_to: string | null
+          company: string | null
+          consent: boolean
+          created_at: string
+          email: string
+          id: string
+          ip_hash: string | null
+          job_title: string | null
+          meeting_mode: Database["public"]["Enums"]["meeting_mode"] | null
+          message: string | null
+          name: string
+          notes: string | null
+          phone: string | null
+          preferred_date: string | null
+          preferred_time: string | null
+          referrer: string | null
+          service_interest: string | null
+          source_page: string | null
+          status: Database["public"]["Enums"]["lead_status"]
+          type: Database["public"]["Enums"]["lead_type"]
+          updated_at: string
+          user_agent: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }
+        Insert: {
+          assigned_to?: string | null
+          company?: string | null
+          consent?: boolean
+          created_at?: string
+          email: string
+          id?: string
+          ip_hash?: string | null
+          job_title?: string | null
+          meeting_mode?: Database["public"]["Enums"]["meeting_mode"] | null
+          message?: string | null
+          name: string
+          notes?: string | null
+          phone?: string | null
+          preferred_date?: string | null
+          preferred_time?: string | null
+          referrer?: string | null
+          service_interest?: string | null
+          source_page?: string | null
+          status?: Database["public"]["Enums"]["lead_status"]
+          type: Database["public"]["Enums"]["lead_type"]
+          updated_at?: string
+          user_agent?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          company?: string | null
+          consent?: boolean
+          created_at?: string
+          email?: string
+          id?: string
+          ip_hash?: string | null
+          job_title?: string | null
+          meeting_mode?: Database["public"]["Enums"]["meeting_mode"] | null
+          message?: string | null
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          preferred_date?: string | null
+          preferred_time?: string | null
+          referrer?: string | null
+          service_interest?: string | null
+          source_page?: string | null
+          status?: Database["public"]["Enums"]["lead_status"]
+          type?: Database["public"]["Enums"]["lead_type"]
+          updated_at?: string
+          user_agent?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -173,9 +263,13 @@ export type Database = {
       }
       is_admin: { Args: never; Returns: boolean }
       is_staff: { Args: never; Returns: boolean }
+      submit_lead: { Args: { payload: Json }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "editor"
+      lead_status: "new" | "contacted" | "scheduled" | "won" | "lost" | "spam"
+      lead_type: "contact" | "consultation"
+      meeting_mode: "in_person" | "video" | "phone"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -307,6 +401,9 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "editor"],
+      lead_status: ["new", "contacted", "scheduled", "won", "lost", "spam"],
+      lead_type: ["contact", "consultation"],
+      meeting_mode: ["in_person", "video", "phone"],
     },
   },
 } as const

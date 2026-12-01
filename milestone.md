@@ -13,8 +13,8 @@ Rebuilding **ilkerinconsulting.com** from WordPress to a Node.js (Next.js) site 
 | M0 | Discovery and decisions                     | ✅ Done        | 2026-11-30 |
 | M1 | Project setup and deployment pipeline       | ✅ Done        | 2026-11-30 |
 | M2 | Design system and layout                    | ✅ Done        | 2026-12-01 |
-| M3 | Core pages (static content)                 | 🟡 In review (PR preview) | –         |
-| M4 | Supabase backend: leads and contact form    | ⬜ Not started | –         |
+| M3 | Core pages (static content)                 | ✅ Done        | 2026-12-01 |
+| M4 | Supabase backend: leads and contact form    | 🟡 In review (PR preview; email needs Resend setup) | –         |
 | M5 | Insights (blog) and case studies on Supabase | ⬜ Not started | –         |
 | M6 | Admin dashboard (email + password login)    | ⬜ Not started | –         |
 | M7 | SEO, performance and accessibility          | ⬜ Not started | –         |
@@ -227,7 +227,7 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 
 **Done when:** the layout and components look right on mobile, tablet and desktop in a preview deploy.
 
-## M3: Core pages (static content) 🟡
+## M3: Core pages (static content) ✅
 - [x] Home: hero with a "What we do" panel, the 4 service groups, industries with taglines, our approach and values, client logo grid (20 logos from the current site), 3 testimonials (Watu, Aventus, Fincorp), CTA. The temporary "Data source" badge is removed.
 - [x] About: who we are, approach, mission, values (with icons), who we work with, client logos.
 - [x] Team page (`/team`): reads `team_members` (new migration `20261201000000_team_members.sql` with RLS and 6 **placeholder** members marked `is_placeholder`). Cards show initials until photos are uploaded. Falls back to the same placeholders if the table is unreachable.
@@ -241,20 +241,25 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 - [x] Per-page titles, meta descriptions and canonical URLs.
 - [x] Copy reused from the current site. **New draft copy for review:** value descriptions, card summaries, page intros, "How it works" steps, privacy policy.
 - [x] Checked in Chrome at 390px and 1440px: every page returns 200 with one H1, no horizontal scroll, no broken images, no failed requests.
-- [ ] **Owner:** apply the team migration in Supabase (SQL Editor, or automatic if "Deploy to production" is on).
-- [ ] **Owner:** review the copy marked above and the Vercel preview, then merge.
+- [x] Team migration applied to the new Supabase project (2026-12-01).
+- [x] Owner reviewed; PR #2 merged on 2026-12-01. (Draft copy and the privacy policy still need a final read before launch, tracked in M8.)
 
 **Done when:** every public page in the planned sitemap exists with final or near-final copy.
 
-## M4: Supabase backend: leads and contact form ⬜
-- [ ] Migration for the `leads` table, with an RLS policy that lets `anon` insert only.
-- [ ] Contact form as a Server Action, validated with Zod. Fields: name, email, phone, company, service of interest, message (required). The submit button has a proper label.
-- [ ] Turnstile, honeypot and per-IP rate limit.
-- [ ] Email to the team plus an auto-reply to the sender (Resend, or a Supabase Edge Function triggered by a database webhook).
-- [ ] UTM and source-page capture.
-- [ ] "Book a free consultation" form at `/book-consultation`: name, email, phone, company, job title, service of interest, preferred date and time, meeting mode (in person, video or phone), short description of the need. Saved as `leads.type = 'consultation'`; the team gets an email and the client gets a confirmation that says the team will confirm the slot.
-- [ ] Every "Book a free consultation" button on the site points to `/book-consultation` (fixes the current 404).
-- [ ] Optional: newsletter signup into `newsletter_subscribers` with double opt-in.
+## M4: Supabase backend: leads and contact form 🟡
+- [x] Migration `20261202000000_leads.sql`: `leads` table (contact and consultation, status, attribution, notes, assigned_to), applied to Supabase. **No public access to the table at all.** The public path is the `submit_lead()` database function, which re-checks consent and dates, rate-limits (5 per IP hash per 10 minutes) and inserts. Staff read and update through RLS; only admins delete.
+- [x] Contact form on `/contact` as a Server Action (`useActionState`), validated with Zod 4. Fields: name, email, phone, organisation, service, message, consent. Labelled submit button, pending state.
+- [x] Consultation form on `/book-consultation`: name, work email, phone, organisation, job title, service, preferred date (from tomorrow, Nairobi time), preferred time slot, meeting mode (video, phone, in person), notes, consent. Saved as `type = 'consultation'`.
+- [x] Spam protection: honeypot field, 3-second timing trap (bots get a fake success), per-IP rate limit in the database (salted IP hash, never the raw IP). Cloudflare Turnstile is built in and switches on when its keys are set.
+- [x] Emails: team notification (reply-to is the visitor) and visitor confirmation through Resend, sent with `after()` so the visitor isn't kept waiting. Skipped cleanly (lead still saved) until `RESEND_API_KEY` and `LEADS_FROM_EMAIL` are set.
+- [x] UTM, source page and referrer captured with every lead.
+- [x] Accessibility: errors listed in a focused summary with links to each field, inline messages tied to each field with `aria-describedby`, `aria-invalid`, values kept after an error, success message announced.
+- [x] Consent checkbox linking to the privacy policy (Data Protection Act 2019).
+- [x] Every "Book a free consultation" button points to `/book-consultation`.
+- [x] Tested end to end against the real database: validation messages, valid contact and consultation submissions stored with UTM and page, honeypot dropped, public key cannot read or insert directly, rate limit and consent enforced. Test rows deleted.
+- [ ] **Owner:** set up Resend: create an account, verify the `ilkerinconsulting.com` domain (DNS records), then add `RESEND_API_KEY`, `LEADS_FROM_EMAIL` (e.g. `Ilkerin Consulting <website@ilkerinconsulting.com>`) and `LEADS_NOTIFY_EMAIL` in Vercel.
+- [ ] Optional, owner: Cloudflare Turnstile keys (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`) and `LEADS_IP_SALT` in Vercel.
+- [ ] Optional (moved to M10): newsletter signup with double opt-in.
 
 **Done when:** a test submission from the preview site appears in Supabase and both emails arrive.
 
@@ -355,3 +360,6 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 | 2026-11-30 | M1 ✅ | Repo transferred to tuqueconsulting1 (public), Vercel deploying from `main`, Supabase migration and seed applied. Live page reads site settings from Supabase. |
 | 2026-12-01 | M2 ✅ | Design system, header, footer and components merged (PR #1). |
 | 2026-12-01 | M3 🟡 | All core pages built with copy from the current site, client logos, testimonials and a placeholder team. In review (PR #2). |
+| 2026-12-01 | Infra | Supabase moved to a new account and project (`znrvpkyfbjhgxndpymmr`, eu-west-1); migrations and seed re-applied; Vercel reconnected. |
+| 2026-12-01 | M3 ✅ | PR #2 merged. |
+| 2026-12-01 | M4 🟡 | Contact and consultation forms saving to Supabase with spam protection and emails (pending Resend setup). In review (PR #3). |

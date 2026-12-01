@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Mail, Phone } from "lucide-react";
+import { ConsultationForm } from "@/components/forms/consultation-form";
 import { PageHeader } from "@/components/site/page-header";
-import { buttonClasses } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { getSiteSettings, telHref } from "@/lib/site-settings";
 
@@ -14,11 +14,10 @@ export const metadata: Metadata = {
 
 const steps = [
   { title: "Tell us what you need", text: "Share a few details about your organisation and the challenge you're facing." },
-  { title: "We match you with a specialist", text: "We confirm a time and connect you with the right person on our team." },
+  { title: "We match you with a specialist", text: "We confirm a time within one working day and connect you with the right person." },
   { title: "Free consultation", text: "A focused conversation, in person, by video or by phone, with practical next steps." },
 ];
 
-// Interim page: the online booking form is added in M4.
 export default async function BookConsultationPage() {
   const { settings } = await getSiteSettings();
 
@@ -30,8 +29,18 @@ export default async function BookConsultationPage() {
       />
 
       <Section>
-        <div className="grid gap-12 lg:grid-cols-2">
-          <div>
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+          <div className="lg:order-2">
+            <div className="rounded-xl border border-line p-6 sm:p-8">
+              <h2 className="text-2xl font-semibold">Request your consultation</h2>
+              <p className="mt-2 text-muted">Fields marked * are required.</p>
+              <div className="mt-8">
+                <ConsultationForm />
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:order-1">
             <h2 className="text-2xl font-semibold">How it works</h2>
             <ol className="mt-8 space-y-8">
               {steps.map((s, i) => (
@@ -46,25 +55,26 @@ export default async function BookConsultationPage() {
                 </li>
               ))}
             </ol>
-          </div>
 
-          <div className="rounded-xl border border-line bg-surface-alt p-6 sm:p-8">
-            <h2 className="text-xl font-semibold">Request your consultation</h2>
-            <p className="mt-3 text-muted">
-              Call or email us and mention &ldquo;free consultation&rdquo;. Online booking is coming soon.
-            </p>
-            <div className="mt-6 grid gap-3">
-              <a href={telHref(settings.primaryPhone)} className={buttonClasses("primary", "lg", "w-full")}>
-                <Phone aria-hidden className="size-4" />
-                Call {settings.primaryPhone}
-              </a>
-              <a
-                href={`mailto:${settings.primaryEmail}?subject=${encodeURIComponent("Free consultation request")}`}
-                className={buttonClasses("outline", "lg", "w-full")}
-              >
-                <Mail aria-hidden className="size-4" />
-                Email {settings.primaryEmail}
-              </a>
+            <div className="mt-12 rounded-xl bg-surface-alt p-6">
+              <h2 className="font-semibold">Prefer to call or email?</h2>
+              <ul className="mt-4 space-y-3">
+                <li>
+                  <a href={telHref(settings.primaryPhone)} className="flex items-center gap-3 font-medium text-ink hover:text-brand-dark">
+                    <Phone aria-hidden className="size-4 text-brand-dark" />
+                    {settings.primaryPhone}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`mailto:${settings.primaryEmail}?subject=${encodeURIComponent("Free consultation request")}`}
+                    className="flex items-center gap-3 break-all font-medium text-ink hover:text-brand-dark"
+                  >
+                    <Mail aria-hidden className="size-4 text-brand-dark" />
+                    {settings.primaryEmail}
+                  </a>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
