@@ -1,6 +1,8 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import type { Database } from "@/types/supabase";
 import { requireSupabaseEnv } from "./env";
 
 /**
@@ -10,9 +12,12 @@ import { requireSupabaseEnv } from "./env";
  */
 export async function createSupabaseServerClient() {
   const { url, key } = requireSupabaseEnv();
+  // Request-time only: the auth client reads the clock as soon as it starts, which
+  // Next.js forbids while prerendering (e.g. when prefetching dashboard links).
+  await connection();
   const cookieStore = await cookies();
 
-  return createServerClient(url, key, {
+  return createServerClient<Database>(url, key, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

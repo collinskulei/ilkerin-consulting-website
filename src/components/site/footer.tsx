@@ -75,6 +75,18 @@ export async function Footer() {
               </a>
             </li>
           </ul>
+          {settings.socialLinks.length > 0 && (
+            <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold" aria-label="Follow us">
+              {settings.socialLinks.map((l) => (
+                <li key={l.label}>
+                  <a href={l.url} target="_blank" rel="noopener noreferrer" className="text-white hover:text-brand-light">
+                    {l.label}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </Container>
 

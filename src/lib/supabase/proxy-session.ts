@@ -32,10 +32,12 @@ export async function updateAdminSession(request: NextRequest) {
   const isLoggedIn = Boolean(data?.claims?.sub);
 
   const { pathname } = request.nextUrl;
+  // Pages reachable without a session. /admin/set-password needs the session
+  // created by /admin/auth/confirm, so it stays protected.
   const isAuthPage =
     pathname === "/admin/login" ||
     pathname === "/admin/forgot-password" ||
-    pathname === "/admin/reset-password";
+    pathname === "/admin/auth/confirm";
 
   if (!isLoggedIn && !isAuthPage) {
     const url = request.nextUrl.clone();

@@ -19,7 +19,7 @@ export default async function ContactPage() {
   const { settings } = await getSiteSettings();
   // I & A Centre, Regent Court (same place as the "Get Directions" link on the old site).
   const officeCoords = "-1.2944008,36.7963857";
-  const directionsUrl = "https://maps.app.goo.gl/3ZKJHvKoS52gtKUh8";
+  const directionsUrl = settings.mapUrl;
 
   return (
     <>

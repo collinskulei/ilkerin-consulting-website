@@ -32,6 +32,30 @@ The site runs without Supabase: it falls back to the contact details in `src/lib
 3. Add `NEXT_PUBLIC_SITE_URL` (for example `https://ilkerinconsulting.com`).
 4. Settings → Functions → Region: **dub1** (closest to the Supabase project).
 
+## Admin dashboard (one-time setup)
+
+The dashboard lives at `/admin` (email and password login, invite-only).
+
+1. **Server key.** Vercel needs `SUPABASE_SECRET_KEY` (Supabase → Project Settings → API Keys → secret key; the
+   Supabase integration may already have set `SUPABASE_SERVICE_ROLE_KEY`, which also works). It is used only on the
+   server, for invites, deactivating users and password-reset links.
+2. **Supabase → Authentication:**
+   - Sign In / Providers: turn **off** "Allow new users to sign up".
+   - Providers → Email: minimum password length **10**; turn on leaked-password protection if your plan includes it.
+   - URL Configuration: Site URL = `https://ilkerinconsulting.com`; add `https://ilkerinconsulting.com/admin/auth/confirm`
+     and `https://*.vercel.app/admin/auth/confirm` to Redirect URLs (used only when Resend isn't set up yet).
+3. **First admin.** Run once with the secret key in your shell (never in a file):
+   ```powershell
+   $env:SUPABASE_URL="https://<ref>.supabase.co"; $env:SUPABASE_SECRET_KEY="sb_secret_..."
+   node scripts/create-admin.mjs you@ilkerinconsulting.com "Your Name" https://<your-site>
+   ```
+   Open the printed link within an hour to set your password. Invite everyone else from **Dashboard → Users**.
+4. **Email.** Invites and password resets are sent through Resend (same settings as the lead emails). Until Resend is set
+   up, the Users page shows a one-time link to copy and send yourself.
+
+Every save in the dashboard refreshes the affected public pages straight away (cache tags), and every change is
+recorded in the activity log (database triggers).
+
 ## Scripts
 
 | Command | What it does |
@@ -41,11 +65,15 @@ The site runs without Supabase: it falls back to the contact details in `src/lib
 | `npm run check` | Lint + type-check (also runs in CI) |
 | `npm run db:push` | Apply `supabase/migrations` to the linked project |
 | `npm run db:types` | Regenerate `src/types/supabase.ts` |
+| `node scripts/create-admin.mjs` | Create or promote a dashboard admin and print a set-password link |
+| `node scripts/import-wordpress.mjs` | Re-import the WordPress articles (needs the secret key) |
 
 ## Layout
 
 ```
-src/app/              routes (public site; /admin dashboard comes in M6)
+src/app/(site)/       public website
+src/app/admin/        dashboard: (auth) login/reset pages, (dashboard) protected sections
+src/lib/admin/        dashboard auth (data access layer), form helpers, cache refresh, labels
 src/lib/supabase/     public (cookie-less, cacheable), server, browser, proxy-session clients
 src/lib/site-settings.ts  cached site settings (cache tag: site-settings)
 src/proxy.ts          refreshes the admin session on /admin/* only

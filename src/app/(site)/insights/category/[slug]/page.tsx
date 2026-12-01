@@ -7,6 +7,11 @@ import { PageHeader } from "@/components/site/page-header";
 import { Section } from "@/components/ui/section";
 import { getActiveCategories, getPublishedPosts } from "@/lib/insights";
 
+// These pages read `params` before any <Suspense>. Without this, regenerating them
+// after a cache tag is expired (e.g. the dashboard saving site settings, which the
+// header and footer use) fails with a 500. Known slugs are still prerendered at build.
+export const instant = false;
+
 export async function generateStaticParams() {
   const categories = await getActiveCategories();
   // Cache Components needs at least one param; unknown slugs 404 below.
