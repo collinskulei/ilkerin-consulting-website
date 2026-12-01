@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/insights/[slug]">
   const post = await getPost(slug);
   if (!post) return { title: "Page not found", robots: { index: false } };
   const description = post.seoDescription ?? post.excerpt ?? undefined;
-  return {
+  return withSocial({
     title: post.seoTitle ?? post.title,
     description,
     alternates: { canonical: `/insights/${post.slug}` },
@@ -39,9 +40,10 @@ export async function generateMetadata({ params }: PageProps<"/insights/[slug]">
       url: `/insights/${post.slug}`,
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
-      images: post.coverImageUrl ? [{ url: post.coverImageUrl, alt: post.coverImageAlt ?? post.title }] : undefined,
+      ...(post.coverImageUrl ? { images: [{ url: post.coverImageUrl, alt: post.coverImageAlt ?? post.title }] } : {}),
     },
-  };
+    ...(post.coverImageUrl ? { twitter: { images: [post.coverImageUrl] } } : {}),
+  });
 }
 
 export default async function ArticlePage({ params }: PageProps<"/insights/[slug]">) {
@@ -125,7 +127,8 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
                 src={post.coverImageUrl}
                 alt={post.coverImageAlt ?? ""}
                 fill
-                priority
+                loading="eager"
+                fetchPriority="high" // the cover is the largest element on the page (LCP)
                 sizes="(min-width: 1024px) 1000px, 100vw"
                 className="object-cover"
               />

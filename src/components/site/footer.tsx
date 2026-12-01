@@ -32,8 +32,8 @@ export async function Footer() {
           <Image
             src="/brand/logo-white.png"
             alt={settings.companyName}
-            width={1333}
-            height={562}
+            width={133}
+            height={56}
             className="h-14 w-auto"
           />
           <p className="mt-5 max-w-xs text-sm leading-relaxed">{settings.tagline}.</p>

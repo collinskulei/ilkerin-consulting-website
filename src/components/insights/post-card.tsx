@@ -19,7 +19,8 @@ export function PostCard({ post, featured = false }: { post: PostSummary; featur
             fill
             sizes={featured ? "(min-width: 1024px) 600px, 100vw" : "(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"}
             className="object-cover"
-            priority={featured}
+            loading={featured ? "eager" : undefined}
+            fetchPriority={featured ? "high" : undefined}
           />
         )}
       </div>

@@ -1,5 +1,9 @@
+import { Suspense } from "react";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
+import { OrganizationJsonLd } from "@/components/site/organization-json-ld";
 
 /** Public website chrome. The admin dashboard (M6) gets its own layout. */
 export default function SiteLayout({ children }: LayoutProps<"/">) {
@@ -16,6 +20,12 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <Footer />
+      <OrganizationJsonLd />
+      {/* Cookieless page views and Core Web Vitals (public site only, not the dashboard). */}
+      <Suspense>
+        <Analytics />
+        <SpeedInsights />
+      </Suspense>
     </>
   );
 }

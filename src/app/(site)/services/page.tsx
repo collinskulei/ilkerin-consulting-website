@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CtaBand } from "@/components/site/cta-band";
@@ -8,17 +9,17 @@ import { Container } from "@/components/ui/container";
 import { services } from "@/content/site";
 import { cn } from "@/lib/cn";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Our services",
   description:
     "Tax and compliance, people development, corporate finance advisory, and technology and data services for banks, digital lenders, pension funds and regulators.",
   alternates: { canonical: "/services" },
-};
+});
 
 export default function ServicesPage() {
   return (
     <>
-      <PageHeader
+      <PageHeader path="/services"
         title="Our services"
         intro="Comprehensive services for financial success and compliance, in four practice areas."
       />

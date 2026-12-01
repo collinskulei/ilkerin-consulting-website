@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { CtaBand } from "@/components/site/cta-band";
@@ -22,11 +23,12 @@ export async function generateMetadata({ params }: PageProps<"/services/[slug]">
   const { slug } = await params;
   const service = getService(slug);
   if (!service) return { title: "Page not found", robots: { index: false } };
-  return {
+  return withSocial({
     title: service.title,
-    description: service.description,
+    // The full description is too long for search results (keep under ~160 characters).
+    description: `${service.summary} Advisory for banks, SACCOs, fintechs and digital lenders in Kenya.`,
     alternates: { canonical: `/services/${service.slug}` },
-  };
+  });
 }
 
 export default async function ServicePage({ params }: PageProps<"/services/[slug]">) {
@@ -39,7 +41,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
 
   return (
     <>
-      <PageHeader
+      <PageHeader path={`/services/${service.slug}`}
         title={service.title}
         intro={service.summary}
         breadcrumbs={[{ href: "/services", label: "Services" }]}

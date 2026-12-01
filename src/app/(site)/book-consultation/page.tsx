@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import { Mail, Phone } from "lucide-react";
 import { ConsultationForm } from "@/components/forms/consultation-form";
 import { PageHeader } from "@/components/site/page-header";
 import { Section } from "@/components/ui/section";
 import { getSiteSettings, telHref } from "@/lib/site-settings";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Book a free consultation",
   description:
     "Book a free consultation with Ilkerin Consulting on tax and compliance, corporate finance, technology and data, or people development.",
   alternates: { canonical: "/book-consultation" },
-};
+});
 
 const steps = [
   { title: "Tell us what you need", text: "Share a few details about your organisation and the challenge you're facing." },
@@ -23,7 +24,7 @@ export default async function BookConsultationPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader path="/book-consultation"
         title="Book a free consultation"
         intro="A no-obligation conversation with our specialists about your compliance, finance, technology or people goals."
       />

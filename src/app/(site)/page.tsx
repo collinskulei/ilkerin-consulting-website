@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { ClientLogos } from "@/components/site/client-logos";
@@ -12,9 +13,17 @@ import { company, consultationCta, industries, services } from "@/content/site";
 import { getTestimonials } from "@/lib/showcase";
 import { getSiteSettings } from "@/lib/site-settings";
 
-export const metadata: Metadata = {
+const homeTitle = "Ilkerin Consulting | Excellence in Digital Financial Services";
+const homeDescription =
+  "Unlock growth and ensure regulatory compliance with Ilkerin Consulting. Trusted corporate finance, technology, and tax advisors for Africa's financial sector.";
+
+export const metadata: Metadata = withSocial({
+  title: { absolute: homeTitle },
+  description: homeDescription,
   alternates: { canonical: "/" },
-};
+  openGraph: { title: homeTitle },
+  twitter: { title: homeTitle },
+});
 
 export default async function Home() {
   const [{ settings }, testimonials] = await Promise.all([getSiteSettings(), getTestimonials()]);

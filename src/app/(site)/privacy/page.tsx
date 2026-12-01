@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import { PageHeader } from "@/components/site/page-header";
 import { Section } from "@/components/ui/section";
 import { getSiteSettings } from "@/lib/site-settings";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Privacy policy",
   description: "How Ilkerin Consulting collects, uses and protects personal data under Kenya's Data Protection Act, 2019.",
   alternates: { canonical: "/privacy" },
-};
+});
 
 // DRAFT for legal review before launch (see milestone.md, M8).
 export default async function PrivacyPage() {
@@ -15,7 +16,7 @@ export default async function PrivacyPage() {
 
   return (
     <>
-      <PageHeader title="Privacy policy" intro="Last updated: 1 December 2026" />
+      <PageHeader path="/privacy" title="Privacy policy" intro="Last updated: 1 December 2026" />
 
       <Section>
         <div className="max-w-3xl space-y-8 text-text [&_h2]:text-xl [&_h2]:font-semibold [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6">
