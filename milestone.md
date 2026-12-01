@@ -16,8 +16,8 @@ Rebuilding **ilkerinconsulting.com** from WordPress to a Node.js (Next.js) site 
 | M3 | Core pages (static content)                 | ✅ Done        | 2026-12-01 |
 | M4 | Supabase backend: leads and contact form    | 🟡 Merged; waiting on Resend setup for emails | –         |
 | M5 | Insights (blog) and case studies on Supabase | ✅ Done        | 2026-12-01 |
-| M6 | Admin dashboard (email + password login)    | 🟡 In review (PR preview) | –         |
-| M7 | SEO, performance and accessibility          | ⬜ Not started | –         |
+| M6 | Admin dashboard (email + password login)    | 🟡 Merged; owner setup pending (first admin, Auth settings) | –         |
+| M7 | SEO, performance and accessibility          | 🟡 In review (PR preview) | –         |
 | M8 | Content migration, redirects and QA         | ⬜ Not started | –         |
 | M9 | Launch (DNS cutover) and decommission WP    | ⬜ Not started | –         |
 | M10 | Post-launch improvements                   | ⬜ Not started | –         |
@@ -280,7 +280,7 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 
 **Done when:** the 3 existing posts render from Supabase, and publishing a new post makes it visible within seconds.
 
-## M6: Admin dashboard (email + password login) 🟡
+## M6: Admin dashboard (email + password login) 🟡 (merged)
 **Login and security**
 - [x] `/admin/login` in the Ilkerin branding: email and password. Sign-in runs in the browser so Supabase's per-IP login rate limit applies to each visitor (a server-side sign-in would make every attempt come from Vercel's IP). Only active staff profiles get in.
 - [x] Forgot password: `/admin/forgot-password` → one-time link → `/admin/auth/confirm` → `/admin/set-password`. Same answer whether or not the email exists; at most one email per account per minute. Change password on `/admin/account` (asks for the current password first).
@@ -313,15 +313,20 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 
 **Done when:** a non-technical staff member can log in with email and password, publish a post, update the team page and handle a consultation request without developer help.
 
-## M7: SEO, performance and accessibility ⬜
-- [ ] Per-page `metadata` (titles in normal case, not ALL CAPS) and unique meta descriptions.
-- [ ] Generated `sitemap.ts` and `robots.ts`; demo, shop and admin pages excluded.
-- [ ] JSON-LD: Organization / ProfessionalService (Nairobi address, phone), Breadcrumbs, Article.
-- [ ] Open Graph and Twitter images (generated with `next/og`).
-- [ ] Correct heading hierarchy (one H1, then H2 and H3 in order).
-- [ ] Lighthouse score of 95 or more for Performance, SEO, Accessibility and Best Practices on mobile.
-- [ ] WCAG 2.1 AA: contrast, focus states, labelled form controls, alt text.
-- [ ] Vercel Analytics and Speed Insights turned on.
+## M7: SEO, performance and accessibility 🟡
+- [x] Every page has its own title and description (normal case, no ALL CAPS), a canonical URL, and Open Graph and Twitter tags that match. Home title shortened to 61 characters; service descriptions trimmed to fit search results.
+- [x] `sitemap.xml` (all public pages, services, categories and articles, generated from the database) and `robots.txt` (blocks `/admin` and `/styleguide`; preview deployments block everything).
+- [x] Structured data: `ProfessionalService` on every page (Nairobi address, geo, phone, email, services, social profiles from settings), `BreadcrumbList` on inner pages, `Article` on articles. All parse as valid JSON-LD.
+- [x] Share image generated with `next/og` in the brand colours and Poppins (`/opengraph-image`, built once at build time). Articles use their cover image instead.
+- [x] Headings: exactly one H1 per page and no skipped levels. Article bodies are normalised when displayed (e.g. an H4 straight after an H2 becomes an H3), which fixed the two imported WordPress articles and protects future posts.
+- [x] WCAG 2.1 AA: axe-core (WCAG 2.0/2.1 A and AA plus best practices) reports **0 violations** on all 18 public pages at 1366px and 390px. No images without alt text, no sideways scrolling.
+- [x] Security headers on every response: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, HSTS; `X-Powered-By` removed. (A Content Security Policy is left for later; the Maps embed and Turnstile need careful allow-listing.)
+- [x] Performance fixes: the article cover and featured card load eagerly with high priority (they were lazy-loaded, which delayed LCP); header and footer logos no longer download at 2048px; deprecated `priority` props replaced.
+- [x] Vercel Web Analytics and Speed Insights added to the public site only (cookieless; already covered by the privacy policy). **Owner:** turn both on in the Vercel project (Analytics tab, Speed Insights tab).
+- [ ] Lighthouse 95+ on mobile for all four categories. Current results (Lighthouse 13.6, mobile):
+  - **Accessibility 100 and SEO 100** on every page tested.
+  - **Best Practices 100** on Vercel (96 locally only because the analytics scripts exist only on Vercel).
+  - **Performance** varies a lot with the test machine: 86–97 on the live (M6) site, 72–94 locally. The remaining cost is React and Next.js start-up work (Total Blocking Time); the public site ships about 190 KB of JavaScript and only one interactive component on most pages. To be re-checked on PageSpeed Insights once this is deployed; if any page is still under 95 we decide whether it's worth deeper work.
 
 **Done when:** Lighthouse and accessibility checks pass on the preview build.
 
@@ -384,3 +389,5 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 | 2026-12-01 | M5 🟡 | Insights on Supabase: 3 WordPress articles imported and cleaned, category pages, article pages with JSON-LD and share links; testimonials and client logos moved to the database; old URLs redirected. In review (PR #4). |
 | 2026-12-01 | M5 ✅ | PR #4 merged. Publish-to-live tested in M6 (about 2 seconds). |
 | 2026-12-01 | M6 🟡 | Admin dashboard: invite-only email and password login, leads inbox with CSV export, article editor with scheduling and preview, team/testimonials/logos/case studies, site settings, users and roles, activity log. Fixed a 500 on dynamic pages after cache refreshes. In review (PR #5). |
+| 2026-12-01 | M6 merged | PR #5 merged. Usable once the owner creates the first admin and applies the Supabase Auth settings. |
+| 2026-12-01 | M7 🟡 | SEO and accessibility: per-page metadata and share tags, sitemap and robots, structured data, generated share image, heading fixes, 0 axe violations on all pages, security headers, faster article images, Vercel Analytics and Speed Insights. In review (PR #6). |

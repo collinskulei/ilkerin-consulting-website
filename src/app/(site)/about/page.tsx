@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import type { ReactNode } from "react";
 import { Handshake, Leaf, Lightbulb, ShieldCheck } from "lucide-react";
 import { ClientLogos } from "@/components/site/client-logos";
@@ -8,12 +9,12 @@ import { ButtonLink } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { company, industries } from "@/content/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "About us",
   description:
     "Ilkerin Consulting helps financial-sector businesses in Kenya achieve growth, compliance and sustainability. Learn about our mission, values and approach.",
   alternates: { canonical: "/about" },
-};
+});
 
 const valueIcons: Record<string, ReactNode> = {
   Integrity: <ShieldCheck aria-hidden />,
@@ -25,7 +26,7 @@ const valueIcons: Record<string, ReactNode> = {
 export default function AboutPage() {
   return (
     <>
-      <PageHeader title="About us" intro="Driving excellence in financial sector solutions." />
+      <PageHeader path="/about" title="About us" intro="Driving excellence in financial sector solutions." />
 
       <Section>
         <div className="grid gap-12 lg:grid-cols-[1.2fr_1fr]">

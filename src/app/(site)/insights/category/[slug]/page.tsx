@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { CategoryFilter } from "@/components/insights/category-filter";
 import { PostCard } from "@/components/insights/post-card";
@@ -22,11 +23,11 @@ export async function generateMetadata({ params }: PageProps<"/insights/category
   const { slug } = await params;
   const category = (await getActiveCategories()).find((c) => c.slug === slug);
   if (!category) return { title: "Page not found", robots: { index: false } };
-  return {
+  return withSocial({
     title: `${category.name} insights`,
     description: `Articles from Ilkerin Consulting on ${category.name.toLowerCase()} in Kenya's financial sector.`,
     alternates: { canonical: `/insights/category/${slug}` },
-  };
+  });
 }
 
 export default async function CategoryPage({ params }: PageProps<"/insights/category/[slug]">) {
@@ -39,7 +40,7 @@ export default async function CategoryPage({ params }: PageProps<"/insights/cate
 
   return (
     <>
-      <PageHeader
+      <PageHeader path={`/insights/category/${slug}`}
         title={category.name}
         intro={`Articles on ${category.name.toLowerCase()}.`}
         breadcrumbs={[{ href: "/insights", label: "Insights" }]}

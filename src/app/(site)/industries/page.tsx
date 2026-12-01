@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Landmark, Scale, Smartphone, TrendingUp } from "lucide-react";
@@ -7,12 +8,12 @@ import { PageHeader } from "@/components/site/page-header";
 import { Section } from "@/components/ui/section";
 import { getService, industries } from "@/content/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Industries we serve",
   description:
     "Consulting for banks and microfinance banks, digital credit providers, pension funds and investment firms, and financial-sector regulators in Kenya.",
   alternates: { canonical: "/industries" },
-};
+});
 
 const industryIcons: Record<string, ReactNode> = {
   banks: <Landmark aria-hidden />,
@@ -24,7 +25,7 @@ const industryIcons: Record<string, ReactNode> = {
 export default function IndustriesPage() {
   return (
     <>
-      <PageHeader
+      <PageHeader path="/industries"
         title="Industries we serve"
         intro="We focus on the digital financial services sector, from lenders and banks to the funds and regulators that shape it."
       />

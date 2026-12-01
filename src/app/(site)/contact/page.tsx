@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import type { ReactNode } from "react";
 import { CalendarCheck, Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/forms/contact-form";
@@ -8,12 +9,12 @@ import { Section } from "@/components/ui/section";
 import { consultationCta } from "@/content/site";
 import { getSiteSettings, telHref } from "@/lib/site-settings";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Contact us",
   description:
     "Contact Ilkerin Consulting in Nairobi. Call, email or visit us at Regent Court, Argwings Kodhek Road, or book a free consultation.",
   alternates: { canonical: "/contact" },
-};
+});
 
 export default async function ContactPage() {
   const { settings } = await getSiteSettings();
@@ -23,7 +24,7 @@ export default async function ContactPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader path="/contact"
         title="Contact us"
         intro="Talk to us about compliance, corporate finance, technology or people development. We usually reply within one working day."
       />

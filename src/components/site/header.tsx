@@ -38,9 +38,9 @@ export async function Header() {
             <Image
               src="/brand/logo-color.png"
               alt={settings.companyName}
-              width={998}
-              height={299}
-              priority
+              width={167}
+              height={50}
+              loading="eager"
               className="h-9 w-auto sm:h-10"
             />
           </Link>

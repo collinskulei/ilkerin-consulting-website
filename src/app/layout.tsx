@@ -21,6 +21,14 @@ export const metadata: Metadata = {
   },
   description:
     "Unlock growth and ensure regulatory compliance with Ilkerin Consulting. Trusted corporate finance, technology, and tax advisors for Africa's financial sector.",
+  applicationName: "Ilkerin Consulting",
+  openGraph: {
+    type: "website",
+    siteName: "Ilkerin Consulting",
+    locale: "en_KE",
+  },
+  twitter: { card: "summary_large_image" },
+  formatDetection: { telephone: false }, // phone links are explicit tel: links
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
