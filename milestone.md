@@ -136,7 +136,7 @@ The orange `#F15A29` on white passes WCAG AA only for large text (about 3.4:1). 
 
 **Vercel and Supabase settings:**
 - Connect the two with the **Supabase Vercel integration**, which syncs environment variables to Production, Preview and Development.
-- Put the Vercel function region and the Supabase project region close together (for example Vercel `fra1` with Supabase `eu-central-1`), and check latency from Nairobi.
+- Put the Vercel function region and the Supabase project region close together. The project is in Supabase `eu-west-1` (Ireland), so use Vercel `dub1` (Dublin).
 - Make marketing pages fully static. Render blog and case-study pages with **ISR** and on-demand revalidation (`revalidateTag`) so an admin publish shows up straight away.
 - Write forms as **Server Actions** that use the anon key, with Row Level Security set to insert only. Keep the `service_role` key server-side, and use it only in admin route handlers.
 - Use `next/image` with Supabase Storage added as a remote pattern, and `next/font` for self-hosted fonts.
@@ -200,12 +200,12 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 - [x] CI workflow (`.github/workflows/ci.yml`): lint, type-check and build on PRs and on `main`.
 - [x] Local check: lint, type-check and production build pass; `/` is prerendered as static (revalidates daily or on tag).
 - [x] GitHub repo: **https://github.com/tuqueconsulting1/ilkerin-consulting-website-1** (public). Transferred from collinskulei on 2026-11-30 so the repo, the Vercel GitHub app and the Vercel project share one owner; collinskulei keeps Write access. Never commit secrets; keys live only in Vercel and Supabase.
-- [x] Supabase project `topvdomgrjnksohcoivr` linked to the repo through the Supabase GitHub integration (check runs on each push).
+- [x] Supabase project **`znrvpkyfbjhgxndpymmr`** (new account, eu-west-1). Replaced the deleted project `topvdomgrjnksohcoivr` on 2026-12-01; both migrations and the seed applied with `supabase db push --remote --include-seed`, and access rules checked with the public key. Types in `src/types/supabase.ts`.
 - [ ] **Owner:** protect the `main` branch (optional while working solo).
 - [x] Supabase project created; init migration applied; seed loaded through the SQL Editor (the GitHub integration does not run seeds).
 - [x] Vercel project (Tuque account) deploys from `main`: **https://ilkerin-consulting-website-1.vercel.app**. Supabase env vars present.
 - [ ] **Owner:** turn off public sign-up in Supabase Auth (needed before M6).
-- [ ] **Owner:** set `NEXT_PUBLIC_SITE_URL` and function region `fra1` in Vercel.
+- [ ] **Owner:** set `NEXT_PUBLIC_SITE_URL` and function region `dub1` in Vercel; point the Vercel env vars at the new project and redeploy.
 - [ ] Generate `src/types/supabase.ts` once linked (`npm run db:types`).
 
 **Done when:** a "Hello Ilkerin" page is live on a `*.vercel.app` URL and reads one row from Supabase.
