@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { CalendarCheck, Mail, MapPin, Phone } from "lucide-react";
+import { ContactForm } from "@/components/forms/contact-form";
 import { PageHeader } from "@/components/site/page-header";
 import { ButtonLink } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
@@ -28,7 +29,15 @@ export default async function ContactPage() {
       />
 
       <Section>
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
+          <div className="rounded-xl border border-line p-6 sm:p-8">
+            <h2 className="text-2xl font-semibold">Send us a message</h2>
+            <p className="mt-2 text-muted">Fields marked * are required.</p>
+            <div className="mt-8">
+              <ContactForm />
+            </div>
+          </div>
+
           <div className="space-y-8">
             <ContactBlock icon={<Phone aria-hidden />} title="Call us">
               <ul className="space-y-1.5">
@@ -72,25 +81,25 @@ export default async function ContactPage() {
                 <h2 className="text-lg font-semibold text-white">Free consultation</h2>
               </div>
               <p className="mt-3 text-white/75">
-                Tell us what you need and we&apos;ll set up a short call or meeting with the right specialist.
+                Prefer to talk it through? Pick a date and we&apos;ll set up a call or meeting with the right specialist.
               </p>
               <ButtonLink href={consultationCta.href} className="mt-5">
                 {consultationCta.label}
               </ButtonLink>
             </div>
           </div>
-
-          <div className="min-h-80 overflow-hidden rounded-xl border border-line lg:min-h-full">
-            <iframe
-              title="Map showing the Ilkerin Consulting office at Regent Court, Argwings Kodhek Road, Nairobi"
-              src={`https://www.google.com/maps?q=${officeCoords}&z=16&output=embed`}
-              className="size-full min-h-80"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
         </div>
       </Section>
+
+      <section aria-label="Office location" className="h-[26rem] border-t border-line">
+        <iframe
+          title="Map showing the Ilkerin Consulting office at Regent Court, Argwings Kodhek Road, Nairobi"
+          src={`https://www.google.com/maps?q=${officeCoords}&z=16&output=embed`}
+          className="size-full"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      </section>
     </>
   );
 }
