@@ -13,6 +13,32 @@ const nextConfig: NextConfig = {
     ],
   },
   partialPrefetching: true,
+  // Old WordPress URLs -> new pages (permanent, so search engines move rankings over).
+  async redirects() {
+    const toHome = ["/home", "/sample-page", "/corporate-3-news", "/corporate-3-landing", "/shop", "/cart", "/checkout", "/my-account"];
+    return [
+      { source: "/about-us", destination: "/about", permanent: true },
+      { source: "/our-capabilities", destination: "/services", permanent: true },
+      { source: "/contacts", destination: "/contact", permanent: true },
+      { source: "/contact-us", destination: "/contact", permanent: true },
+      { source: "/blog", destination: "/insights", permanent: true },
+      { source: "/category/:slug", destination: "/insights/category/:slug", permanent: true },
+      // Slug typo fixed in the new site
+      {
+        source: "/2024/06/23/pricing-for-digital-financila-products",
+        destination: "/insights/pricing-for-digital-financial-products",
+        permanent: true,
+      },
+      // WordPress date-based post URLs: /2024/08/02/slug
+      {
+        source: "/:year(\\d{4})/:month(\\d{2})/:day(\\d{2})/:slug",
+        destination: "/insights/:slug",
+        permanent: true,
+      },
+      { source: "/portfolio/:slug*", destination: "/services/corporate-finance", permanent: true },
+      ...toHome.map((source) => ({ source, destination: "/", permanent: true })),
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

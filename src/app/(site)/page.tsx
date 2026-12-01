@@ -8,7 +8,8 @@ import { ButtonLink } from "@/components/ui/button";
 import { ServiceCard, TestimonialCard } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
-import { company, consultationCta, industries, services, testimonials } from "@/content/site";
+import { company, consultationCta, industries, services } from "@/content/site";
+import { getTestimonials } from "@/lib/showcase";
 import { getSiteSettings } from "@/lib/site-settings";
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const { settings } = await getSiteSettings();
+  const [{ settings }, testimonials] = await Promise.all([getSiteSettings(), getTestimonials()]);
 
   return (
     <>
@@ -140,7 +141,13 @@ export default async function Home() {
       <Section title="What our clients say">
         <div className="grid gap-6 lg:grid-cols-3">
           {testimonials.map((t) => (
-            <TestimonialCard key={t.name} quote={t.quote} name={t.name} company={t.company} />
+            <TestimonialCard
+              key={t.id}
+              quote={t.quote}
+              name={t.name}
+              role={t.role ?? undefined}
+              company={t.company ?? undefined}
+            />
           ))}
         </div>
       </Section>
