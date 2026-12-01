@@ -15,8 +15,8 @@ Rebuilding **ilkerinconsulting.com** from WordPress to a Node.js (Next.js) site 
 | M2 | Design system and layout                    | ✅ Done        | 2026-12-01 |
 | M3 | Core pages (static content)                 | ✅ Done        | 2026-12-01 |
 | M4 | Supabase backend: leads and contact form    | 🟡 Merged; waiting on Resend setup for emails | –         |
-| M5 | Insights (blog) and case studies on Supabase | 🟡 In review (PR preview) | –         |
-| M6 | Admin dashboard (email + password login)    | ⬜ Not started | –         |
+| M5 | Insights (blog) and case studies on Supabase | ✅ Done        | 2026-12-01 |
+| M6 | Admin dashboard (email + password login)    | 🟡 In review (PR preview) | –         |
 | M7 | SEO, performance and accessibility          | ⬜ Not started | –         |
 | M8 | Content migration, redirects and QA         | ⬜ Not started | –         |
 | M9 | Launch (DNS cutover) and decommission WP    | ⬜ Not started | –         |
@@ -263,7 +263,7 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 
 **Done when:** a test submission from the preview site appears in Supabase and both emails arrive.
 
-## M5: Insights (blog) and case studies on Supabase 🟡
+## M5: Insights (blog) and case studies on Supabase ✅
 - [x] Migration `20261203000000_content.sql` (applied): `categories`, `posts` (draft/published, SEO fields, author = team member), `post_categories` (a post can sit in several categories), `case_studies`, `testimonials`, `clients`. RLS: the public reads only published rows whose publish date has passed; staff manage everything.
 - [x] Public `media` storage bucket (5 MB limit, images only); only staff can upload, change or delete.
 - [x] Testimonials and the 20 client logos moved into the database (seeded), so they can be edited in the dashboard. The site falls back to the copies in code if the database is unreachable.
@@ -276,31 +276,40 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 - [x] Checked in Chrome at 390px and 1440px: all Insights pages 200 with one H1, valid Article JSON-LD, no horizontal scroll, no broken images, no failed requests; every old URL lands on the right new page.
 - [ ] Pagination: not needed yet (3 articles); add when there are more than about 12.
 - [ ] Case study pages: tables are ready; `/case-studies` pages will be added once there is real content (M10).
-- [ ] "Publishing a new post makes it visible within seconds" is tested in M6, when the dashboard can publish.
+- [x] "Publishing a new post makes it visible within seconds": tested in M6. A post published from the dashboard was live on `/insights/<slug>` about 2 seconds later, and gone again straight after unpublishing.
 
 **Done when:** the 3 existing posts render from Supabase, and publishing a new post makes it visible within seconds.
 
-## M6: Admin dashboard (email + password login) ⬜
+## M6: Admin dashboard (email + password login) 🟡
 **Login and security**
-- [ ] `/admin/login` page in the Ilkerin branding: email and password (Supabase Auth `signInWithPassword`).
-- [ ] "Forgot password" flow (reset email, then a `/admin/reset-password` page) and a change-password page in the dashboard.
-- [ ] Public sign-up turned off in Supabase. New admins are invited from the dashboard (Admin role only).
-- [ ] Every `/admin/*` route protected by middleware that refreshes the session, plus a server-side role check (`profiles.role`) on every action.
-- [ ] Minimum password length of 10, Supabase leaked-password protection on, rate limit on login attempts.
-- [ ] Optional: two-factor login with an authenticator app (Supabase MFA, TOTP).
-- [ ] Admin routes set to `noindex` and excluded from the sitemap.
+- [x] `/admin/login` in the Ilkerin branding: email and password. Sign-in runs in the browser so Supabase's per-IP login rate limit applies to each visitor (a server-side sign-in would make every attempt come from Vercel's IP). Only active staff profiles get in.
+- [x] Forgot password: `/admin/forgot-password` → one-time link → `/admin/auth/confirm` → `/admin/set-password`. Same answer whether or not the email exists; at most one email per account per minute. Change password on `/admin/account` (asks for the current password first).
+- [x] One-time links (invites and resets) open a confirm page with a button, so email security scanners that open links automatically can't use them up. Links are created on our server and sent through Resend; until Resend is set up, the Users page shows the link to copy instead.
+- [x] Invite-only: admins invite people from **Users**; `scripts/create-admin.mjs` creates the first admin. Owner still needs to turn off "Allow new users to sign up" in Supabase.
+- [x] `/admin/*` protected twice: `proxy.ts` refreshes the session and redirects to login; every page and every Server Action checks the user's profile (`requireStaff` / `requireAdmin`). RLS in the database is the third layer.
+- [x] Passwords: minimum 10 characters in our forms; Supabase's weak and leaked-password errors are shown in plain words. Owner to set the same minimum (and leaked-password protection, if the plan has it) in Supabase.
+- [x] Admin pages: `noindex, nofollow` meta tag and `X-Robots-Tag` header; not linked from the public site (sitemap comes in M7 and will leave them out).
+- [ ] Optional: two-factor login (Supabase MFA, TOTP). Not built; can be added later.
 
 **Dashboard sections**
-- [ ] **Overview:** new leads this week and month, consultation requests waiting for a reply, latest submissions, published post count.
-- [ ] **Leads and consultations:** table with search and filters (type, status, service, date); detail view; change status, assign to a team member, add notes; export CSV.
-- [ ] **Insights (blog):** list, create and edit posts (rich-text editor), draft, preview, publish or unpublish, cover image upload, category, author, SEO title and description.
-- [ ] **Team:** add, edit, reorder, publish or hide team members; photo upload.
-- [ ] **Testimonials, case studies and client logos:** add, edit, reorder, publish or hide.
-- [ ] **Site settings:** phones, emails, address, social links, homepage hero text.
-- [ ] **Users (Admin role only):** invite, change role, deactivate.
-- [ ] **Activity log:** who changed what and when.
-- [ ] Saving content revalidates the affected public pages straight away.
-- [ ] Works on mobile, so leads can be checked from a phone.
+- [x] **Overview:** new leads, consultations waiting for a reply, leads this week and month, published and draft articles, latest enquiries, recent changes.
+- [x] **Leads:** search (name, email, company, phone), filters (type, status incl. "open", service, date range), pages of 50; detail view with reply-by-email and call buttons; status, assignee and internal notes; CSV export of the current filter (Excel-friendly, protected against formula injection). Admins can delete.
+- [x] **Insights:** list with Published / Draft / Scheduled; editor with title, auto-filled web address, summary, rich-text article (headings, lists, links, quotes, images), categories, author (placeholders excluded), cover image upload with required description, publish date (future = scheduled), SEO title and description with counters; Save draft, Publish, Update live, Unpublish, Preview, Delete. HTML is sanitised on save and on display.
+- [x] **Team, Testimonials, Client logos, Case studies:** add, edit, reorder (up/down), show or hide, delete; photo and logo upload (large photos are resized in the browser). Team placeholders are flagged until replaced.
+- [x] **Site settings (admins):** phones, emails, address, Google Maps link, company name, tagline, home page headline and sub-headline, social links (now shown in the footer).
+- [x] **Users (admins):** invite with role (Editor or Admin), change role, deactivate (also blocks sign-in in Supabase Auth), resend invite or send a reset link. You can't change your own role, and the database refuses to remove the last active admin.
+- [x] **Activity log:** written by database triggers on every content, lead, settings and user change (who, what, which fields, when).
+- [x] Saving refreshes the affected public pages straight away (`updateTag`), no redeploy.
+- [x] Works on a phone: collapsible menu, card layout for leads, checked at 390px with no sideways scrolling.
+
+**Fixed along the way**
+- Saving site settings expired the cached header and footer, and the article, category and service pages then failed to regenerate (500). Fixed with `instant = false` on those three dynamic routes; checked that every public page still returns 200 after saves.
+- React reset form fields after a failed save, wiping what was typed; dashboard forms now keep their values.
+- Deleting a user who had saved settings failed (foreign key); migration `20261205000000` fixes it.
+
+**Tested** (end-to-end in Chrome against a production build, 36 checks, all passing): login and redirects, wrong password, lead search/update/CSV, publish → live in ~2 s → unpublish → gone, image upload, team edit and reorder, settings validation and footer update, invite → accept → set password, link reuse refused, editor kept out of admin pages, mobile menu, deactivation signs the user out, forgot password, change password, activity log, sign out. All test data removed afterwards.
+
+**Owner to do:** set `SUPABASE_SECRET_KEY` in Vercel (if the integration didn't add `SUPABASE_SERVICE_ROLE_KEY`); Supabase Auth settings in the README; run `scripts/create-admin.mjs` for the first admin; Resend (also needed for invite and reset emails).
 
 **Done when:** a non-technical staff member can log in with email and password, publish a post, update the team page and handle a consultation request without developer help.
 
@@ -373,3 +382,5 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 | 2026-12-01 | M4 🟡 | Contact and consultation forms saving to Supabase with spam protection and emails (pending Resend setup). In review (PR #3). |
 | 2026-12-01 | M4 merged | PR #3 merged. Done once Resend is set up and a test email arrives. |
 | 2026-12-01 | M5 🟡 | Insights on Supabase: 3 WordPress articles imported and cleaned, category pages, article pages with JSON-LD and share links; testimonials and client logos moved to the database; old URLs redirected. In review (PR #4). |
+| 2026-12-01 | M5 ✅ | PR #4 merged. Publish-to-live tested in M6 (about 2 seconds). |
+| 2026-12-01 | M6 🟡 | Admin dashboard: invite-only email and password login, leads inbox with CSV export, article editor with scheduling and preview, team/testimonials/logos/case studies, site settings, users and roles, activity log. Fixed a 500 on dynamic pages after cache refreshes. In review (PR #5). |

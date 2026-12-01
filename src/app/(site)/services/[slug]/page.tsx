@@ -9,6 +9,11 @@ import { ServiceCard } from "@/components/ui/card";
 import { Section } from "@/components/ui/section";
 import { consultationCta, getService, industries, services } from "@/content/site";
 
+// These pages read `params` before any <Suspense>. Without this, regenerating them
+// after a cache tag is expired (e.g. the dashboard saving site settings, which the
+// header and footer use) fails with a 500. Known slugs are still prerendered at build.
+export const instant = false;
+
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
 }

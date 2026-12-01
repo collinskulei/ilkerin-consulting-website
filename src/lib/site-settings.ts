@@ -11,9 +11,28 @@ export type SiteSettings = {
   primaryEmail: string;
   emails: string[];
   address: string;
+  mapUrl: string;
   heroTitle: string;
   heroSubtitle: string;
+  socialLinks: { label: string; url: string }[];
 };
+
+/** Social networks editable in the dashboard, in display order. */
+export const socialNetworks = [
+  { key: "linkedin", label: "LinkedIn" },
+  { key: "facebook", label: "Facebook" },
+  { key: "x", label: "X (Twitter)" },
+  { key: "instagram", label: "Instagram" },
+  { key: "youtube", label: "YouTube" },
+] as const;
+
+function toSocialLinks(value: unknown) {
+  const links = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+  return socialNetworks.flatMap(({ key, label }) => {
+    const url = links[key];
+    return typeof url === "string" && url.startsWith("https://") ? [{ label, url }] : [];
+  });
+}
 
 export const SITE_SETTINGS_TAG = "site-settings";
 
@@ -32,8 +51,10 @@ export const defaultSiteSettings: SiteSettings = {
   ],
   address:
     "I&A Centre, Regent Court, Block B, Argwings Kodhek Road, P.O Box 13542-00100, Nairobi, Kenya",
+  mapUrl: "https://maps.app.goo.gl/3ZKJHvKoS52gtKUh8",
   heroTitle: "Driving Excellence in the Digital Financial Services sector",
   heroSubtitle: "Your trusted navigator in the ever-changing financial landscape.",
+  socialLinks: [],
 };
 
 export type SiteSettingsResult = {
@@ -63,7 +84,7 @@ export async function getSiteSettings(): Promise<SiteSettingsResult> {
   const { data, error } = await createPublicClient()
     .from("site_settings")
     .select(
-      "company_name, tagline, primary_phone, phones, primary_email, emails, address, hero_title, hero_subtitle",
+      "company_name, tagline, primary_phone, phones, primary_email, emails, address, map_url, hero_title, hero_subtitle, social_links",
     )
     .eq("id", 1)
     .maybeSingle();
@@ -90,8 +111,10 @@ export async function getSiteSettings(): Promise<SiteSettingsResult> {
       primaryEmail: data.primary_email ?? d.primaryEmail,
       emails: data.emails?.length ? data.emails : d.emails,
       address: data.address ?? d.address,
+      mapUrl: data.map_url ?? d.mapUrl,
       heroTitle: data.hero_title ?? d.heroTitle,
       heroSubtitle: data.hero_subtitle ?? d.heroSubtitle,
+      socialLinks: toSocialLinks(data.social_links),
     },
   };
 }

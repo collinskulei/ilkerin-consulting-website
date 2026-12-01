@@ -39,6 +39,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_name: string | null
+          changes: string[]
+          created_at: string
+          entity: string
+          entity_id: string | null
+          id: number
+          label: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_name?: string | null
+          changes?: string[]
+          created_at?: string
+          entity: string
+          entity_id?: string | null
+          id?: never
+          label?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_name?: string | null
+          changes?: string[]
+          created_at?: string
+          entity?: string
+          entity_id?: string | null
+          id?: never
+          label?: string | null
+        }
+        Relationships: []
+      }
       case_studies: {
         Row: {
           body_html: string
@@ -57,6 +94,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body_html?: string
           client_name?: string | null
@@ -103,6 +141,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -133,6 +172,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -183,6 +223,7 @@ export type Database = {
           utm_source: string | null
           utm_term: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           company?: string | null
@@ -248,6 +289,7 @@ export type Database = {
           category_id: string
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           post_id: string
@@ -291,6 +333,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           body_html?: string
@@ -338,14 +381,17 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          email: string | null
           full_name: string | null
           id: string
           is_active: boolean
           role: Database["public"]["Enums"]["app_role"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
+          email?: string | null
           full_name?: string | null
           id: string
           is_active?: boolean
@@ -354,6 +400,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          email?: string | null
           full_name?: string | null
           id?: string
           is_active?: boolean
@@ -374,11 +421,12 @@ export type Database = {
           phones: string[]
           primary_email: string | null
           primary_phone: string | null
-          social_links: Json
+          social_links: NonNullable<Json>
           tagline: string | null
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           company_name?: string
@@ -390,7 +438,7 @@ export type Database = {
           phones?: string[]
           primary_email?: string | null
           primary_phone?: string | null
-          social_links?: Json
+          social_links?: NonNullable<Json>
           tagline?: string | null
           updated_at?: string
           updated_by?: string | null
@@ -406,7 +454,7 @@ export type Database = {
           phones?: string[]
           primary_email?: string | null
           primary_phone?: string | null
-          social_links?: Json
+          social_links?: NonNullable<Json>
           tagline?: string | null
           updated_at?: string
           updated_by?: string | null
@@ -428,6 +476,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           created_at?: string
@@ -470,6 +519,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company?: string | null
           created_at?: string
@@ -503,8 +553,8 @@ export type Database = {
         Args: { required: Database["public"]["Enums"]["app_role"][] }
         Returns: boolean
       }
-      is_admin: { Args: never; Returns: boolean }
-      is_staff: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       submit_lead: { Args: { payload: Json }; Returns: string }
     }
     Enums: {
