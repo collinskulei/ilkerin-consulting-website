@@ -1,18 +1,19 @@
 import Image from "next/image";
-import { clients } from "@/content/site";
+import { getClients } from "@/lib/showcase";
 
 /** Grid of client logos on white tiles (logos keep their own colours). */
-export function ClientLogos({ limit }: { limit?: number }) {
-  const list = limit ? clients.slice(0, limit) : clients;
+export async function ClientLogos({ limit }: { limit?: number }) {
+  const all = await getClients();
+  const list = limit ? all.slice(0, limit) : all;
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
       {list.map((c) => (
         <li
-          key={c.logo}
+          key={c.id}
           className="flex h-24 items-center justify-center rounded-lg border border-line bg-white p-4 sm:h-28"
         >
           <Image
-            src={`/clients/${c.logo}`}
+            src={c.logoUrl}
             alt={c.name}
             width={240}
             height={120}

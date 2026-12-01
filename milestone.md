@@ -14,8 +14,8 @@ Rebuilding **ilkerinconsulting.com** from WordPress to a Node.js (Next.js) site 
 | M1 | Project setup and deployment pipeline       | ✅ Done        | 2026-11-30 |
 | M2 | Design system and layout                    | ✅ Done        | 2026-12-01 |
 | M3 | Core pages (static content)                 | ✅ Done        | 2026-12-01 |
-| M4 | Supabase backend: leads and contact form    | 🟡 In review (PR preview; email needs Resend setup) | –         |
-| M5 | Insights (blog) and case studies on Supabase | ⬜ Not started | –         |
+| M4 | Supabase backend: leads and contact form    | 🟡 Merged; waiting on Resend setup for emails | –         |
+| M5 | Insights (blog) and case studies on Supabase | 🟡 In review (PR preview) | –         |
 | M6 | Admin dashboard (email + password login)    | ⬜ Not started | –         |
 | M7 | SEO, performance and accessibility          | ⬜ Not started | –         |
 | M8 | Content migration, redirects and QA         | ⬜ Not started | –         |
@@ -263,12 +263,20 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 
 **Done when:** a test submission from the preview site appears in Supabase and both emails arrive.
 
-## M5: Insights (blog) and case studies on Supabase ⬜
-- [ ] Tables: `posts`, `categories`, `authors`, `case_studies`, `testimonials`, with RLS so the public can only read published rows.
-- [ ] `/insights` index with category filter and pagination; `/insights/[slug]` with related posts.
-- [ ] ISR plus on-demand revalidation when content changes.
-- [ ] Article schema (JSON-LD), reading time, share links.
-- [ ] Images in a Supabase Storage bucket, served through `next/image`.
+## M5: Insights (blog) and case studies on Supabase 🟡
+- [x] Migration `20261203000000_content.sql` (applied): `categories`, `posts` (draft/published, SEO fields, author = team member), `post_categories` (a post can sit in several categories), `case_studies`, `testimonials`, `clients`. RLS: the public reads only published rows whose publish date has passed; staff manage everything.
+- [x] Public `media` storage bucket (5 MB limit, images only); only staff can upload, change or delete.
+- [x] Testimonials and the 20 client logos moved into the database (seeded), so they can be edited in the dashboard. The site falls back to the copies in code if the database is unreachable.
+- [x] WordPress import (`scripts/import-wordpress.mjs`, re-runnable): 3 articles with featured images converted to WebP in Storage. Fixed during import: the `financila` slug typo, "ILKERIN" changed to "Ilkerin Consulting", the data-governance article re-filed under Technology and Data, and fake headings and lists (bold paragraphs, one-item lists, "•" lines) turned into real H2/H3/H4 headings and lists.
+- [x] `/insights`: featured latest article plus grid, category filter chips. `/insights/category/[slug]` for each category. `/insights/[slug]`: header with categories, date, reading time and author (placeholder team members are never shown as authors), cover image, sanitised body, share links (LinkedIn, X, WhatsApp, email; no tracking scripts), related articles, CTA.
+- [x] Article JSON-LD and Open Graph tags; canonical URLs.
+- [x] All article and category pages prerendered with `generateStaticParams`; data cached with tags (`posts`, `post:<slug>`, `categories`, `testimonials`, `clients`) so the dashboard can refresh pages instantly on save (wired up in M6). Hourly refresh as a fallback.
+- [x] Article HTML sanitised on render (allow-list of tags; external links open in a new tab with `noopener`).
+- [x] Old WordPress URLs redirect permanently (moved up from M8): dated post URLs, the misspelt pricing slug, `/blog`, `/category/*`, `/about-us`, `/our-capabilities`, `/contacts`, `/contact-us`, `/portfolio/*`, and the demo/shop pages.
+- [x] Checked in Chrome at 390px and 1440px: all Insights pages 200 with one H1, valid Article JSON-LD, no horizontal scroll, no broken images, no failed requests; every old URL lands on the right new page.
+- [ ] Pagination: not needed yet (3 articles); add when there are more than about 12.
+- [ ] Case study pages: tables are ready; `/case-studies` pages will be added once there is real content (M10).
+- [ ] "Publishing a new post makes it visible within seconds" is tested in M6, when the dashboard can publish.
 
 **Done when:** the 3 existing posts render from Supabase, and publishing a new post makes it visible within seconds.
 
@@ -309,9 +317,9 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 **Done when:** Lighthouse and accessibility checks pass on the preview build.
 
 ## M8: Content migration, redirects and QA ⬜
-- [ ] Export the 3 posts and their images from the WP REST API into Supabase. Fix the `financila` slug typo and refile the data-compliance post under the right category.
+- [x] Export the 3 posts and their images from the WP REST API into Supabase. Fix the `financila` slug typo and refile the data-compliance post under the right category. (Done in M5.)
 - [ ] Re-check figures in the old posts before republishing (for example excise duty rates).
-- [ ] Permanent (301) redirect map:
+- [x] Permanent redirect map (done in M5, in `next.config.ts`). Most old URLs take two hops because Next.js strips the trailing slash first; both are permanent. Could be reduced to one hop later.
   - `/about-us/` → `/about`
   - `/our-capabilities/` → `/services`
   - `/contacts/`, `/contact-us` → `/contact`
@@ -363,3 +371,5 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 | 2026-12-01 | Infra | Supabase moved to a new account and project (`znrvpkyfbjhgxndpymmr`, eu-west-1); migrations and seed re-applied; Vercel reconnected. |
 | 2026-12-01 | M3 ✅ | PR #2 merged. |
 | 2026-12-01 | M4 🟡 | Contact and consultation forms saving to Supabase with spam protection and emails (pending Resend setup). In review (PR #3). |
+| 2026-12-01 | M4 merged | PR #3 merged. Done once Resend is set up and a test email arrives. |
+| 2026-12-01 | M5 🟡 | Insights on Supabase: 3 WordPress articles imported and cleaned, category pages, article pages with JSON-LD and share links; testimonials and client logos moved to the database; old URLs redirected. In review (PR #4). |

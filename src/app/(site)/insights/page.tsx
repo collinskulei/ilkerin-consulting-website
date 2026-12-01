@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
+import { CategoryFilter } from "@/components/insights/category-filter";
+import { PostCard } from "@/components/insights/post-card";
 import { CtaBand } from "@/components/site/cta-band";
 import { PageHeader } from "@/components/site/page-header";
 import { Section } from "@/components/ui/section";
+import { getActiveCategories, getPublishedPosts } from "@/lib/insights";
 
 export const metadata: Metadata = {
   title: "Insights",
@@ -11,29 +13,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/insights" },
 };
 
-// Interim list: articles move into Supabase with their own pages in M5.
-const articles = [
-  {
-    title: "Navigating Taxes for Digital Credit Providers",
-    category: "Tax and Compliance",
-    date: "2 August 2024",
-    href: "https://ilkerinconsulting.com/2024/08/02/navigating-taxes-for-digital-credit-providers/",
-  },
-  {
-    title: "Data Compliance and Governance",
-    category: "Technology and Data",
-    date: "2 August 2024",
-    href: "https://ilkerinconsulting.com/2024/08/02/data-compliance-and-governance/",
-  },
-  {
-    title: "Pricing for Digital Financial Products",
-    category: "Digital Credit Providers",
-    date: "23 June 2024",
-    href: "https://ilkerinconsulting.com/2024/06/23/pricing-for-digital-financila-products/",
-  },
-];
+export default async function InsightsPage() {
+  const [posts, categories] = await Promise.all([getPublishedPosts(), getActiveCategories()]);
+  const [featured, ...rest] = posts;
 
-export default function InsightsPage() {
   return (
     <>
       <PageHeader
@@ -42,23 +25,21 @@ export default function InsightsPage() {
       />
 
       <Section>
-        <ul className="grid gap-6 md:grid-cols-3">
-          {articles.map((a) => (
-            <li key={a.href}>
-              <a
-                href={a.href}
-                className="group flex h-full flex-col rounded-lg border border-line p-6 hover:border-brand motion-safe:transition-colors"
-              >
-                <span className="text-xs font-semibold uppercase tracking-wider text-brand-dark">{a.category}</span>
-                <h2 className="mt-3 text-lg font-semibold group-hover:text-brand-dark">{a.title}</h2>
-                <span className="mt-auto flex items-center justify-between pt-6 text-sm text-muted">
-                  {a.date}
-                  <ArrowUpRight aria-hidden className="size-4" />
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        {posts.length === 0 ? (
+          <p className="text-lg text-muted">New articles are on their way. Check back soon.</p>
+        ) : (
+          <>
+            <CategoryFilter categories={categories} />
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="sm:col-span-2 lg:col-span-3">
+                <PostCard post={featured} featured />
+              </div>
+              {rest.map((p) => (
+                <PostCard key={p.id} post={p} />
+              ))}
+            </div>
+          </>
+        )}
       </Section>
 
       <CtaBand />
