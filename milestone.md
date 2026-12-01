@@ -18,8 +18,8 @@ Rebuilding **ilkerinconsulting.com** from WordPress to a Node.js (Next.js) site 
 | M5 | Insights (blog) and case studies on Supabase | ✅ Done        | 2026-12-01 |
 | M6 | Admin dashboard (email + password login)    | 🟡 Merged; owner setup pending (first admin, Auth settings) | –         |
 | M7 | SEO, performance and accessibility          | 🟡 Merged; Lighthouse re-check after deploy | –         |
-| M8 | Content migration, redirects and QA         | 🟡 In review; owner sign-off pending | –         |
-| M9 | Launch (DNS cutover) and decommission WP    | ⬜ Not started | –         |
+| M8 | Content migration, redirects and QA         | 🟡 Merged; owner sign-off of copy pending | –         |
+| M9 | Launch (DNS cutover) and decommission WP    | 🟡 Runbook ready (PR #8); owner to do the DNS steps | –         |
 | M10 | Post-launch improvements                   | ⬜ Not started | –         |
 
 Legend: ⬜ Not started · 🟡 In progress · ✅ Done · ⛔ Blocked
@@ -330,7 +330,7 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 
 **Done when:** Lighthouse and accessibility checks pass on the preview build.
 
-## M8: Content migration, redirects and QA 🟡
+## M8: Content migration, redirects and QA 🟡 (merged)
 - [x] Export the 3 posts and their images from the WP REST API into Supabase. Fix the `financila` slug typo and refile the data-compliance post under the right category. (Done in M5.)
 - [x] Re-checked the figures and legal references in the 3 articles (December 2026). Corrected in migration `20261206000000_article_corrections.sql` (applied; it only changes an article that hasn't been edited since import):
   - *Navigating Taxes for Digital Credit Providers:* excise duty on mobile money and other money transfer fees is **15%** (12% before the Finance Act, 2023) and applies to the fee, not the amount sent; the 20% excise on digital lenders applies to their **fees, not interest** (the article said interest was included).
@@ -360,16 +360,21 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 
 **Done when:** every old URL resolves (directly or through a redirect) and the stakeholders have signed off.
 
-## M9: Launch (DNS cutover) and decommission WP ⬜
-- [ ] Lower DNS TTL 24–48 hours before cutover.
-- [ ] Add `ilkerinconsulting.com` and `www` in Vercel and pick one canonical host (redirect the other).
-- [ ] Keep MX, SPF, DKIM and DMARC email records unchanged, and confirm that email still works after cutover.
-- [ ] Switch Supabase and email services to production keys; set Auth site URL and redirect URLs (password reset, invites) to the production domain.
-- [ ] Create the first Admin account(s) in production and test login and password reset.
-- [ ] Take a full WordPress backup before cutover.
-- [ ] Submit the new sitemap in Google Search Console and Bing Webmaster Tools.
-- [ ] Watch 404s and form submissions for 2 weeks.
-- [ ] Archive the WordPress backup, then cancel the old hosting.
+## M9: Launch (DNS cutover) and decommission WP 🟡
+Step-by-step guide: [docs/launch.md](docs/launch.md). Checks: `npm run check:launch` (live domain) or `npm run check:launch -- <vercel url>` (dry run).
+
+**Found while preparing (December 2026):** email for `@ilkerinconsulting.com` is hosted on the same Truehost cPanel server as WordPress (`102.212.246.83`), and DNS points email at the website's address. The MX record is the bare domain, `mail` is an alias of it, and SPF authorises `+a +mx`. Moving the website first would lose incoming email, and the strict DMARC policy would send the firm's outgoing email to spam. These must be fixed before cutover. No DKIM key is published either.
+
+- [x] Current DNS recorded: nameservers `ns1.cloudoon.com` (Truehost), A `102.212.246.83`, `www` CNAME to the bare domain, TTL 14400, SPF, DMARC `p=quarantine; aspf=s`. Wildcard certificate on the cPanel server (valid to Feb 2027).
+- [x] Launch check script: email DNS, Vercel serving, canonical domain, www and http redirects, robots, sitemap, feed, admin noindex, and old WordPress URLs. Dry run on the Vercel production deployment: **all website checks pass** (`NEXT_PUBLIC_SITE_URL` is already set correctly).
+- [x] HSTS no longer includes subdomains, so `webmail`, `cpanel` and future subdomains are never forced onto HTTPS by the website.
+- [ ] **Owner, 1–2 days before:** WordPress full backup; in cPanel Zone Editor: `mail` → A `102.212.246.83`, MX → `mail.ilkerinconsulting.com`, SPF → `v=spf1 ip4:102.212.246.83 +mx include:_spf.truehostcloud.com ~all`, TTL 300 on `@` and `www`; enable DKIM; mail apps on `mail.ilkerinconsulting.com`; test email both ways.
+- [ ] **Owner, before launch:** Vercel production env vars (secret key, Resend), Supabase Auth settings and URLs, first admin (created on the Vercel address), copy sign-off (M8).
+- [ ] **Launch day:** add both domains in Vercel (`www` → 308 to the bare domain), change only the `@` A and `www` records, run `npm run check:launch` until it passes, then test forms, admin login and password reset, and email.
+- [ ] Submit the sitemap in Google Search Console and Bing Webmaster Tools; update the website link on the Google Business Profile.
+- [ ] Turn on Vercel Analytics and Speed Insights; re-check Lighthouse on PageSpeed Insights (from M7).
+- [ ] Watch 404s, errors and form submissions for 14 days; then raise TTLs back to 14400.
+- [ ] Decommission WordPress: keep the backup in two places and delete the WordPress files and database. **Keep the Truehost plan for email** (or move email to another provider as a separate project); don't cancel it while it hosts the mailboxes.
 
 **Done when:** the production domain serves the Next.js site, email still works and nothing regresses for 14 days.
 
@@ -403,3 +408,5 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 | 2026-12-01 | M7 🟡 | SEO and accessibility: per-page metadata and share tags, sitemap and robots, structured data, generated share image, heading fixes, 0 axe violations on all pages, security headers, faster article images, Vercel Analytics and Speed Insights. In review (PR #6). |
 | 2026-12-01 | M7 merged | PR #6 merged. Lighthouse Performance to be re-checked on PageSpeed Insights once deployed. |
 | 2026-12-01 | M8 🟡 | Article facts re-checked and corrected (excise rates, DPO rule, Act names), all WordPress URLs and feeds redirected, RSS feed added, 0 broken links, tested in Chrome, Edge, Firefox and WebKit with real form submissions. Waiting on owner sign-off of the copy. In review (PR #7). |
+| 2026-12-01 | M8 merged | PR #7 merged. Copy sign-off by the owner still pending. |
+| 2026-12-01 | M9 🟡 | Launch runbook and check script. Found that email is hosted on the WordPress server, so MX, `mail` and SPF must change before cutover. HSTS limited to the main domain. In review (PR #8). |
