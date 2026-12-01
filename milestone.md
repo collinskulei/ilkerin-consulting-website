@@ -17,8 +17,8 @@ Rebuilding **ilkerinconsulting.com** from WordPress to a Node.js (Next.js) site 
 | M4 | Supabase backend: leads and contact form    | 🟡 Merged; waiting on Resend setup for emails | –         |
 | M5 | Insights (blog) and case studies on Supabase | ✅ Done        | 2026-12-01 |
 | M6 | Admin dashboard (email + password login)    | 🟡 Merged; owner setup pending (first admin, Auth settings) | –         |
-| M7 | SEO, performance and accessibility          | 🟡 In review (PR preview) | –         |
-| M8 | Content migration, redirects and QA         | ⬜ Not started | –         |
+| M7 | SEO, performance and accessibility          | 🟡 Merged; Lighthouse re-check after deploy | –         |
+| M8 | Content migration, redirects and QA         | 🟡 In review; owner sign-off pending | –         |
 | M9 | Launch (DNS cutover) and decommission WP    | ⬜ Not started | –         |
 | M10 | Post-launch improvements                   | ⬜ Not started | –         |
 
@@ -313,7 +313,7 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 
 **Done when:** a non-technical staff member can log in with email and password, publish a post, update the team page and handle a consultation request without developer help.
 
-## M7: SEO, performance and accessibility 🟡
+## M7: SEO, performance and accessibility 🟡 (merged)
 - [x] Every page has its own title and description (normal case, no ALL CAPS), a canonical URL, and Open Graph and Twitter tags that match. Home title shortened to 61 characters; service descriptions trimmed to fit search results.
 - [x] `sitemap.xml` (all public pages, services, categories and articles, generated from the database) and `robots.txt` (blocks `/admin` and `/styleguide`; preview deployments block everything).
 - [x] Structured data: `ProfessionalService` on every page (Nairobi address, geo, phone, email, services, social profiles from settings), `BreadcrumbList` on inner pages, `Article` on articles. All parse as valid JSON-LD.
@@ -330,10 +330,15 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 
 **Done when:** Lighthouse and accessibility checks pass on the preview build.
 
-## M8: Content migration, redirects and QA ⬜
+## M8: Content migration, redirects and QA 🟡
 - [x] Export the 3 posts and their images from the WP REST API into Supabase. Fix the `financila` slug typo and refile the data-compliance post under the right category. (Done in M5.)
-- [ ] Re-check figures in the old posts before republishing (for example excise duty rates).
-- [x] Permanent redirect map (done in M5, in `next.config.ts`). Most old URLs take two hops because Next.js strips the trailing slash first; both are permanent. Could be reduced to one hop later.
+- [x] Re-checked the figures and legal references in the 3 articles (December 2026). Corrected in migration `20261206000000_article_corrections.sql` (applied; it only changes an article that hasn't been edited since import):
+  - *Navigating Taxes for Digital Credit Providers:* excise duty on mobile money and other money transfer fees is **15%** (12% before the Finance Act, 2023) and applies to the fee, not the amount sent; the 20% excise on digital lenders applies to their **fees, not interest** (the article said interest was included).
+  - *Data Compliance and Governance:* a Data Protection Officer is **optional** under section 24 of the Data Protection Act (the article said "must appoint"), though the ODPC asks for DPO details at registration; added registration with the ODPC; the Act's full name is the *Kenya* Information and Communications Act; cybercrime offences sit in the Computer Misuse and Cybercrimes Act, 2018.
+  - Still correct: corporate tax 30%, VAT 16%, withholding tax 15% on interest paid to non-residents. *Pricing for Digital Financial Products* has no figures to check.
+  - Also repaired the data article's heading outline (stray "Overview"/"Key Provisions" H2s inside each Act) and the H4s under "How Ilkerin Consulting Can Help".
+  - **Owner:** please read both corrected articles and confirm the wording (they can be edited in the dashboard). Tax rules change with each Finance Act, so re-check these each July.
+- [x] Permanent redirect map (done in M5, in `next.config.ts`; completed in M8). Old URLs with a trailing slash take two permanent hops (Next.js removes the slash, then the redirect applies). Kept on purpose: search engines follow both, and a single hop would need the proxy on every public page, which would stop them being served statically.
   - `/about-us/` → `/about`
   - `/our-capabilities/` → `/services`
   - `/contacts/`, `/contact-us` → `/contact`
@@ -344,9 +349,14 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
   - `/category/:slug/` → `/insights/category/:slug`
   - `/portfolio/:slug/` → `/case-studies` (or `/services/corporate-finance`)
   - `/sample-page/`, `/corporate-3-*`, `/shop/`, `/cart/`, `/checkout/`, `/my-account/`, `/home` → `/`
-- [ ] Link checker run with no broken links.
-- [ ] Cross-browser and device testing; form tested from start to finish.
-- [ ] Stakeholders approve the copy.
+  - Added in M8 (found in the WordPress sitemap): `/wpt-testimonial/*` → `/` (testimonials are on the home page), `/author/*` → `/about`, `/feed/`, `/comments/feed/` and `/category/*/feed/` → `/feed.xml`
+- [x] New RSS feed at `/feed.xml` (replaces the WordPress feed; linked from every page's `<head>` so feed readers find it).
+- [x] Every URL in the WordPress sitemap (23) plus the feeds, `/contact-us` and `/home` (28 in all) checked against a production build: all end on the right page with a 200, through permanent redirects only.
+- [x] Link checker: crawled every page from the home page and the sitemap (22 pages, 70 unique links and assets, including the 11 external links): **0 broken**.
+- [x] Cross-browser and device testing with Playwright on Chrome 158, Edge 158, Firefox 142 and WebKit 26 (Safari's engine), each at 1366px and 390px: all 17 public pages load with no script errors, failed requests, broken images or sideways scrolling; the phone menu opens, navigates and closes in all four.
+- [x] Forms tested from start to finish: validation (error summary focused, fields marked invalid, typed values kept) in every browser; real contact and consultation submissions from Firefox and WebKit, and a consultation from Chrome on a phone, all saved. Test leads deleted afterwards.
+- [x] SEO and accessibility audit from M7 re-run after the changes: still 0 issues on all 18 pages.
+- [ ] Stakeholders approve the copy, including the corrected articles, the draft service copy from M3 and a legal read of the privacy policy. Team placeholders to be replaced with real people and photos (dashboard → Team).
 
 **Done when:** every old URL resolves (directly or through a redirect) and the stakeholders have signed off.
 
@@ -391,3 +401,5 @@ Verified 2026-11-30: https://ilkerin-consulting-website-1.vercel.app shows "Data
 | 2026-12-01 | M6 🟡 | Admin dashboard: invite-only email and password login, leads inbox with CSV export, article editor with scheduling and preview, team/testimonials/logos/case studies, site settings, users and roles, activity log. Fixed a 500 on dynamic pages after cache refreshes. In review (PR #5). |
 | 2026-12-01 | M6 merged | PR #5 merged. Usable once the owner creates the first admin and applies the Supabase Auth settings. |
 | 2026-12-01 | M7 🟡 | SEO and accessibility: per-page metadata and share tags, sitemap and robots, structured data, generated share image, heading fixes, 0 axe violations on all pages, security headers, faster article images, Vercel Analytics and Speed Insights. In review (PR #6). |
+| 2026-12-01 | M7 merged | PR #6 merged. Lighthouse Performance to be re-checked on PageSpeed Insights once deployed. |
+| 2026-12-01 | M8 🟡 | Article facts re-checked and corrected (excise rates, DPO rule, Act names), all WordPress URLs and feeds redirected, RSS feed added, 0 broken links, tested in Chrome, Edge, Firefox and WebKit with real form submissions. Waiting on owner sign-off of the copy. In review (PR #7). |

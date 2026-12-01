@@ -52,6 +52,12 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       { source: "/portfolio/:slug*", destination: "/services/corporate-finance", permanent: true },
+      // Remaining URLs from the WordPress sitemap and feeds
+      { source: "/wpt-testimonial/:id*", destination: "/", permanent: true },
+      { source: "/author/:slug*", destination: "/about", permanent: true },
+      { source: "/feed", destination: "/feed.xml", permanent: true },
+      { source: "/comments/feed", destination: "/feed.xml", permanent: true },
+      { source: "/category/:slug/feed", destination: "/feed.xml", permanent: true },
       ...toHome.map((source) => ({ source, destination: "/", permanent: true })),
     ];
   },

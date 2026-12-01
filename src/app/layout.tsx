@@ -1,3 +1,4 @@
+import { rssFeed } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Open_Sans, Poppins } from "next/font/google";
 import "./globals.css";
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
   description:
     "Unlock growth and ensure regulatory compliance with Ilkerin Consulting. Trusted corporate finance, technology, and tax advisors for Africa's financial sector.",
   applicationName: "Ilkerin Consulting",
+  alternates: { types: rssFeed },
   openGraph: {
     type: "website",
     siteName: "Ilkerin Consulting",
