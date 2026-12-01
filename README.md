@@ -20,7 +20,7 @@ The site runs without Supabase: it falls back to the contact details in `src/lib
    ```bash
    npx supabase login
    npx supabase link --project-ref <your-project-ref>
-   npx supabase db push --include-seed
+   npx supabase db push --remote --include-seed   # --remote = the linked online project
    npm run db:types
    ```
 3. In Supabase → Authentication → Sign In / Providers, turn **off** "Allow new users to sign up". Admins are invited, not self-registered.
