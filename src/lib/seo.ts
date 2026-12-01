@@ -10,6 +10,8 @@ const defaultImage = {
   alt: "Ilkerin Consulting: driving excellence in the digital financial services sector",
 };
 
+export const rssFeed = { "application/rss+xml": [{ url: "/feed.xml", title: "Ilkerin Consulting Insights" }] };
+
 /**
  * Adds Open Graph and Twitter tags that match the page's own title,
  * description and canonical URL (Next.js doesn't copy these across by itself,
@@ -21,6 +23,8 @@ export function withSocial(metadata: Metadata): Metadata {
   const url = typeof metadata.alternates?.canonical === "string" ? metadata.alternates.canonical : undefined;
   return {
     ...metadata,
+    // A page's alternates replace the root layout's, so the RSS link is repeated here.
+    alternates: { types: rssFeed, ...metadata.alternates },
     openGraph: { type: "website", siteName: SITE, locale: "en_KE", title, description, url, images: [defaultImage], ...metadata.openGraph },
     twitter: { card: "summary_large_image", title, description, images: [defaultImage.url], ...metadata.twitter },
   };
