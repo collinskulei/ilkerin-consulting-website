@@ -56,6 +56,10 @@ The dashboard lives at `/admin` (email and password login, invite-only).
 Every save in the dashboard refreshes the affected public pages straight away (cache tags), and every change is
 recorded in the activity log (database triggers).
 
+## Going live
+
+Follow [docs/launch.md](docs/launch.md). Email for the domain lives on the old Truehost server, and its DNS must be changed **before** the website is pointed at Vercel.
+
 ## Scripts
 
 | Command | What it does |
@@ -67,6 +71,7 @@ recorded in the activity log (database triggers).
 | `npm run db:types` | Regenerate `src/types/supabase.ts` |
 | `node scripts/create-admin.mjs` | Create or promote a dashboard admin and print a set-password link |
 | `node scripts/import-wordpress.mjs` | Re-import the WordPress articles (needs the secret key) |
+| `npm run check:launch` | DNS, email and website checks for the domain move ([docs/launch.md](docs/launch.md)) |
 
 ## Layout
 

@@ -24,7 +24,9 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
-          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+          // No includeSubDomains: email, webmail and cPanel subdomains stay on the old host, and a
+          // two-year HSTS rule would break any of them that ever lacks a valid certificate.
+          { key: "Strict-Transport-Security", value: "max-age=63072000" },
         ],
       },
     ];
