@@ -147,28 +147,37 @@ export async function CoinScene() {
       tracks={tracks}
       snapPoints={SNAP_POINTS}
       headerOverlay
-      // #161a20 is the video's own background, so the frames blend into the page.
-      stickyClassName="bg-[#161a20] text-white"
+      stickyClassName="bg-ink text-white"
     >
-      <Container className="grid h-full content-start gap-5 pb-14 pt-[5rem] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:content-center lg:items-center lg:gap-12 lg:pb-8">
-        <div className="lg:order-2">
-          {/* Static fallback (reduced motion / no JavaScript): one representative frame. */}
-          {/* eslint-disable-next-line @next/next/no-img-element -- plain frame, same file as the sequence */}
-          <img
-            src="/video/coin/l/082.webp"
-            alt=""
-            width={1200}
-            height={900}
-            className="scene-static-only h-auto w-full"
-          />
-          <div className="scene-motion-only mx-auto max-w-[min(100%,calc(38svh*4/3))] lg:max-w-none">
-            <FrameSequence large="/video/coin/l" small="/video/coin/s" count={154} segments={SEGMENTS} />
-          </div>
-        </div>
+      {/* Background: the coin video, scrubbed by scroll (a still frame with reduced motion). */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- plain frame, same file as the sequence */}
+      <img
+        src="/video/coin/l/082.webp"
+        alt=""
+        width={1200}
+        height={900}
+        className="scene-static-only absolute inset-0 size-full object-cover"
+      />
+      <FrameSequence
+        large="/video/coin/l"
+        small="/video/coin/s"
+        count={154}
+        frameWidth={1200}
+        frameHeight={900}
+        segments={SEGMENTS}
+        focusX={0.6}
+        className="scene-motion-only absolute inset-0"
+      />
 
-        <div className="scene-stack lg:order-1">
+      {/* Ilkerin charcoal over the video, a little deeper behind the text. */}
+      <div aria-hidden className="absolute inset-0 bg-ink/55 lg:bg-ink/25" />
+      <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-r from-ink/85 via-ink/50 to-transparent lg:block" />
+      <div aria-hidden className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-ink/70 to-transparent" />
+
+      <Container className="relative flex h-full items-center pb-16 pt-[5rem]">
+        <div className="scene-stack w-full max-w-xl">
           {steps.map((content, k) => (
-            <div key={k} className={`cs-step-${k} ${k > 0 ? "sc-in" : ""} self-start lg:self-center`}>
+            <div key={k} className={`cs-step-${k} ${k > 0 ? "sc-in" : ""} self-center`}>
               {content}
             </div>
           ))}

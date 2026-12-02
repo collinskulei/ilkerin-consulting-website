@@ -417,6 +417,7 @@ Requested by the owner on 2 December 2026: the menu and pages should be the orig
     5. Orange gates: Corporate Finance Advisory.
     6. Glass panels: People Development.
     7. Big coin: "Get Started with a Free Consultation Today".
+  - **Layout:** the video fills the whole hero as a background, covered by an Ilkerin charcoal (#23282b) layer that is lighter on computers, with a deeper shade behind the text on the left. The text sits on top.
   - When scrolling stops inside the hero, the page eases on to the next step in that direction. After the last step it scrolls normally, and scrolling up steps back. Dots show the current step. The header stays transparent throughout.
   - The rest of the page follows: the industries, the scrolling client-logo strip and the testimonials.
   - **Fallbacks:** with reduced motion or without JavaScript, one still frame shows with all seven pieces of content in order, and only 2 images load. Axe: 0 violations at desktop and phone width. The earlier handshake scene and drawn shilling story were replaced.

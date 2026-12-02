@@ -7,24 +7,38 @@ type FrameSequenceProps = {
   large: string;
   small: string;
   count: number;
+  /** Size of the large frames, used for cover-fitting. */
+  frameWidth: number;
+  frameHeight: number;
   /**
    * Frame range for each step of the scene, e.g. [[0, 6], [6, 22], …]. Scroll progress is split into
    * equal parts, one per step, and each part plays its own range, so every step gets the same
    * scroll distance however long its part of the video is.
    */
   segments: [number, number][];
-  /** Text alternative for the image (the scene's text carries the content, so usually ""). */
-  alt?: string;
+  /** Horizontal focus when the frame is cropped to cover the box (0 = left, 0.5 = centre, 1 = right). */
+  focusX?: number;
+  className?: string;
 };
 
 const frameUrl = (folder: string, i: number) => `${folder}/${String(i).padStart(3, "0")}.webp`;
 
 /**
- * Scroll-scrubbed video, drawn frame by frame on a canvas. Listens to the "scene-progress" events
- * of the enclosing ScrollScene. The first frame is a normal image, so something shows before
- * the frames load; with reduced motion the canvas is hidden by CSS and nothing is downloaded.
+ * Scroll-scrubbed video drawn frame by frame on a canvas that covers its box (like a background
+ * video). Listens to the "scene-progress" events of the enclosing ScrollScene. The first frame is a
+ * normal image underneath, so something shows before the frames load. Decorative: the scene's text
+ * carries the content. With reduced motion nothing is downloaded beyond the first frame.
  */
-export function FrameSequence({ large, small, count, segments, alt = "" }: FrameSequenceProps) {
+export function FrameSequence({
+  large,
+  small,
+  count,
+  frameWidth,
+  frameHeight,
+  segments,
+  focusX = 0.5,
+  className,
+}: FrameSequenceProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -34,13 +48,7 @@ export function FrameSequence({ large, small, count, segments, alt = "" }: Frame
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Size the canvas to its box and pick the frame set that suits it.
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const box = canvas.getBoundingClientRect();
-    canvas.width = Math.round(box.width * dpr);
-    canvas.height = Math.round(box.height * dpr);
-    const folder = canvas.width > 900 ? large : small;
-
     const frames: (HTMLImageElement | null)[] = Array(count).fill(null);
     let target = 0;
     let drawn = -1;
@@ -51,10 +59,31 @@ export function FrameSequence({ large, small, count, segments, alt = "" }: Frame
       while (i > 0 && !frames[i]) i--;
       if (!frames[i]) i = frames.findIndex(Boolean);
       if (i < 0 || i === drawn) return;
-      ctx.drawImage(frames[i]!, 0, 0, canvas.width, canvas.height);
+      const img = frames[i]!;
+      // Cover: fill the canvas, crop the overflow around the focus point.
+      const scale = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      ctx.drawImage(img, (canvas.width - w) * focusX, (canvas.height - h) / 2, w, h);
       drawn = i;
       canvas.dataset.frame = String(i);
     };
+
+    // Match the canvas to its box (and again on resize / rotation).
+    const fit = () => {
+      const box = canvas.getBoundingClientRect();
+      canvas.width = Math.round(box.width * dpr);
+      canvas.height = Math.round(box.height * dpr);
+      drawn = -1;
+      draw();
+    };
+    fit();
+    const resize = new ResizeObserver(fit);
+    resize.observe(canvas);
+
+    // Frame set: large unless the covered area is small enough for the 800 px frames.
+    const needed = Math.max(canvas.width, (canvas.height * frameWidth) / frameHeight);
+    const folder = needed > 900 ? large : small;
 
     const onProgress = (e: Event) => {
       const p = (e as CustomEvent<number>).detail;
@@ -88,23 +117,25 @@ export function FrameSequence({ large, small, count, segments, alt = "" }: Frame
 
     return () => {
       cancelled = true;
+      resize.disconnect();
       scene.removeEventListener("scene-progress", onProgress);
     };
-  }, [large, small, count, segments]);
+  }, [large, small, count, frameWidth, frameHeight, segments, focusX]);
 
   return (
-    <div className="relative aspect-[4/3] w-full">
+    <div aria-hidden className={className}>
       {/* First frame as a plain image: shows instantly and stays under the canvas. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- must be the exact frame the canvas draws over */}
       <img
-        src={frameUrl(small, 0)}
+        src={frameUrl(large, 0)}
         srcSet={`${frameUrl(small, 0)} 800w, ${frameUrl(large, 0)} 1200w`}
-        sizes="(min-width: 1024px) 58vw, 100vw"
-        alt={alt}
+        sizes="100vw"
+        alt=""
         fetchPriority="high"
-        className="absolute inset-0 size-full"
+        className="absolute inset-0 size-full object-cover"
+        style={{ objectPosition: `${focusX * 100}% 50%` }}
       />
-      <canvas ref={canvasRef} aria-hidden className="absolute inset-0 size-full" />
+      <canvas ref={canvasRef} className="absolute inset-0 size-full" />
     </div>
   );
 }
