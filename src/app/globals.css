@@ -206,27 +206,6 @@
   transition-delay: var(--reveal-delay, 0ms);
 }
 
-/* Hero entrance on page load, staggered with --enter-delay. */
-@keyframes enter-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-}
-.hero-enter {
-  animation: enter-up 800ms var(--ease-out-strong) both;
-  animation-delay: var(--enter-delay, 0ms);
-}
-/* Hero photo settles from a slight zoom. */
-@keyframes settle {
-  from {
-    transform: scale(1.08);
-  }
-}
-.hero-settle {
-  animation: settle 2400ms var(--ease-out-strong) both;
-}
-
 /* Client logo strip: constant scroll, pauses on hover/focus. The list is rendered twice. */
 @keyframes marquee {
   to {
@@ -251,91 +230,11 @@
   }
 }
 
-/* "Follow a shilling" scroll story (components/site/follow-a-shilling.tsx): the component sets
-   data-step on the illustration (0 = start, 1 = loan sent, 2 = tax gate). */
-.fas-stage :is(.fas-coin, .fas-track, .fas-chip, .fas-ring) {
-  transform-box: fill-box;
-}
-.fas-track {
-  transform-origin: left center;
-  transform: scaleX(0);
-  transition: transform 600ms var(--ease-out-strong);
-}
-.fas-stage:is([data-step="1"], [data-step="2"]) .fas-track {
-  transform: scaleX(1);
-}
-.fas-coin {
-  transform-origin: center;
-  opacity: 0;
-  transform: translateX(0) scale(0.9);
-  transition:
-    transform 700ms var(--ease-in-out-strong),
-    opacity 300ms var(--ease-out-strong);
-}
-.fas-stage[data-step="1"] .fas-coin {
-  opacity: 1;
-  transform: translateX(118px) scale(1);
-}
-.fas-stage[data-step="2"] .fas-coin {
-  opacity: 1;
-  transform: translateX(292px) scale(1);
-}
-.fas-beam {
-  transition: fill 400ms ease;
-}
-.fas-stage[data-step="2"] .fas-beam {
-  fill: var(--color-brand-dark);
-}
-.fas-ring {
-  transform-origin: center;
-  opacity: 0;
-  transform: scale(0.95);
-  transition:
-    transform 500ms var(--ease-out-strong),
-    opacity 500ms var(--ease-out-strong);
-}
-.fas-stage[data-step="2"] .fas-ring {
-  opacity: 1;
-  transform: scale(1);
-}
-.fas-chip {
-  opacity: 0;
-  transform: translateY(10px);
-  transition:
-    transform 450ms var(--ease-out-strong),
-    opacity 450ms var(--ease-out-strong);
-}
-.fas-stage[data-step="2"] .fas-chip {
-  opacity: 1;
-  transform: translateY(0);
-  transition-delay: 350ms; /* after the coin reaches the gate */
-}
-.fas-stage[data-step="2"] .fas-chip:nth-child(2) {
-  transition-delay: 430ms;
-}
-.fas-stage[data-step="2"] .fas-chip:nth-child(3) {
-  transition-delay: 510ms;
-}
-/* The step being illustrated gets an orange bar (text stays full contrast in every step). */
-.fas-step-body {
-  border-left: 3px solid var(--color-line);
-  padding-left: 1.25rem;
-  transition: border-color 300ms ease;
-}
-.fas-step[data-active="true"] .fas-step-body {
-  border-left-color: var(--color-brand);
-}
-
 @media (prefers-reduced-motion: reduce) {
   /* Keep fades, drop movement. */
   .reveal:not([data-revealed]) {
     transform: none;
   }
-  .hero-enter {
-    animation-name: fade-in;
-    animation-duration: 300ms;
-  }
-  .hero-settle,
   .marquee-track {
     animation: none;
   }
@@ -349,17 +248,59 @@
   .photo-zoom {
     transition: none;
   }
-  .fas-track,
-  .fas-coin,
-  .fas-ring,
-  .fas-chip {
-    transition-property: opacity;
-    transition-duration: 200ms;
-    transition-delay: 0ms !important;
+}
+
+/*
+ * Scroll scenes (components/motion/scroll-scene.tsx).
+ * Animated mode: layers of a .scene-stack share one grid cell, and .sc-in elements start hidden
+ * (matching their first keyframe, so nothing jumps when the script takes over).
+ * Static mode (reduced motion, or no JavaScript): normal section height, layers stacked in flow,
+ * everything visible.
+ */
+.scene-stack {
+  display: grid;
+}
+.scene-stack > * {
+  grid-area: 1 / 1;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .sc-in {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  .sc-hide-start {
+    opacity: 0;
   }
 }
-@keyframes fade-in {
-  from {
-    opacity: 0;
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .scroll-scene {
+    height: auto !important;
+  }
+  .scroll-scene-sticky {
+    position: relative;
+    height: auto;
+  }
+  .scene-stack {
+    gap: 3rem;
+  }
+  .scene-stack > * {
+    grid-area: auto;
+  }
+  .scene-motion-only {
+    display: none;
+  }
+}
+
+/* "Follow a shilling" SVG parts transform around their own box. */
+:is(.fs-track, .fs-coin, .fs-ring, .fs-chip-1, .fs-chip-2, .fs-chip-3) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fs-track {
+  transform-origin: left center;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .fs-track {
+    transform: scaleX(0);
   }
 }
