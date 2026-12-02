@@ -3,7 +3,6 @@ import { withSocial } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { CategoryFilter } from "@/components/insights/category-filter";
 import { PostCard } from "@/components/insights/post-card";
-import { CtaBand } from "@/components/site/cta-band";
 import { PageHeader } from "@/components/site/page-header";
 import { Section } from "@/components/ui/section";
 import { getActiveCategories, getPublishedPosts } from "@/lib/insights";
@@ -19,18 +18,18 @@ export async function generateStaticParams() {
   return categories.length ? categories.map((c) => ({ slug: c.slug })) : [{ slug: "tax-and-compliance" }];
 }
 
-export async function generateMetadata({ params }: PageProps<"/insights/category/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/blog/category/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const category = (await getActiveCategories()).find((c) => c.slug === slug);
   if (!category) return { title: "Page not found", robots: { index: false } };
   return withSocial({
-    title: `${category.name} insights`,
+    title: category.name,
     description: `Articles from Ilkerin Consulting on ${category.name.toLowerCase()} in Kenya's financial sector.`,
-    alternates: { canonical: `/insights/category/${slug}` },
+    alternates: { canonical: `/blog/category/${slug}` },
   });
 }
 
-export default async function CategoryPage({ params }: PageProps<"/insights/category/[slug]">) {
+export default async function CategoryPage({ params }: PageProps<"/blog/category/[slug]">) {
   const { slug } = await params;
   const [categories, posts] = await Promise.all([getActiveCategories(), getPublishedPosts()]);
   const category = categories.find((c) => c.slug === slug);
@@ -40,10 +39,11 @@ export default async function CategoryPage({ params }: PageProps<"/insights/cate
 
   return (
     <>
-      <PageHeader path={`/insights/category/${slug}`}
+      <PageHeader
+        path={`/blog/category/${slug}`}
         title={category.name}
-        intro={`Articles on ${category.name.toLowerCase()}.`}
-        breadcrumbs={[{ href: "/insights", label: "Insights" }]}
+        breadcrumbs={[{ href: "/blog", label: "Blog" }]}
+        image="/images/hero-blog.webp"
       />
       <Section>
         <CategoryFilter categories={categories} active={slug} />
@@ -53,7 +53,6 @@ export default async function CategoryPage({ params }: PageProps<"/insights/cate
           ))}
         </div>
       </Section>
-      <CtaBand />
     </>
   );
 }

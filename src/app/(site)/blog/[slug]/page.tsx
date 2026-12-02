@@ -24,7 +24,7 @@ export async function generateStaticParams() {
   return posts.length ? posts.map((p) => ({ slug: p.slug })) : [{ slug: "coming-soon" }];
 }
 
-export async function generateMetadata({ params }: PageProps<"/insights/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPost(slug);
   if (!post) return { title: "Page not found", robots: { index: false } };
@@ -32,12 +32,12 @@ export async function generateMetadata({ params }: PageProps<"/insights/[slug]">
   return withSocial({
     title: post.seoTitle ?? post.title,
     description,
-    alternates: { canonical: `/insights/${post.slug}` },
+    alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       type: "article",
       title: post.title,
       description,
-      url: `/insights/${post.slug}`,
+      url: `/blog/${post.slug}`,
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
       ...(post.coverImageUrl ? { images: [{ url: post.coverImageUrl, alt: post.coverImageAlt ?? post.title }] } : {}),
@@ -46,13 +46,13 @@ export async function generateMetadata({ params }: PageProps<"/insights/[slug]">
   });
 }
 
-export default async function ArticlePage({ params }: PageProps<"/insights/[slug]">) {
+export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
   const post = await getPost(slug);
   if (!post) notFound();
 
   const related = await getRelatedPosts(post);
-  const url = absoluteUrl(`/insights/${post.slug}`);
+  const url = absoluteUrl(`/blog/${post.slug}`);
   const authorName = post.author?.name ?? "Ilkerin Consulting";
   // Imported WordPress excerpts are just the first paragraph; don't repeat it above the article.
   const plainStart = post.bodyHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
@@ -89,17 +89,17 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
         <header className="border-b border-line bg-surface-alt">
           <Container className="max-w-4xl py-12 sm:py-16">
             <Link
-              href="/insights"
+              href="/blog"
               className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-brand-dark"
             >
-              <ArrowLeft aria-hidden className="size-4" /> All insights
+              <ArrowLeft aria-hidden className="size-4" /> Back to Blog
             </Link>
             {post.categories.length > 0 && (
               <ul className="mt-6 flex flex-wrap gap-2">
                 {post.categories.map((c) => (
                   <li key={c.slug}>
                     <Link
-                      href={`/insights/category/${c.slug}`}
+                      href={`/blog/category/${c.slug}`}
                       className="text-xs font-semibold uppercase tracking-wider text-brand-dark hover:underline"
                     >
                       {c.name}
@@ -145,7 +145,7 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
       </article>
 
       {related.length > 0 && (
-        <Section tone="alt" title="More insights">
+        <Section tone="alt" title="Recent Posts">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((p) => (
               <PostCard key={p.id} post={p} />
@@ -154,7 +154,7 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
         </Section>
       )}
 
-      <CtaBand title="Need advice on this topic?" />
+      <CtaBand />
     </>
   );
 }

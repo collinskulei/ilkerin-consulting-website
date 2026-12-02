@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/seo";
-import { CtaBand } from "@/components/site/cta-band";
 import { PageHeader } from "@/components/site/page-header";
 import { TeamCard } from "@/components/site/team-card";
 import { Section } from "@/components/ui/section";
 import { getTeamMembers } from "@/lib/team";
 
 export const metadata: Metadata = withSocial({
-  title: "Our team",
+  title: "Our Team",
   description:
     "Meet the Ilkerin Consulting team: specialists in tax and compliance, corporate finance, technology and data, and people development.",
-  alternates: { canonical: "/team" },
+  alternates: { canonical: "/about-us/our-team" },
 });
 
 export default async function TeamPage() {
@@ -18,9 +17,11 @@ export default async function TeamPage() {
 
   return (
     <>
-      <PageHeader path="/team"
-        title="Our team"
-        intro="Specialists in tax and compliance, corporate finance, technology and data, and people development."
+      <PageHeader
+        path="/about-us/our-team"
+        title="Our Team"
+        breadcrumbs={[{ href: "/about-us", label: "About Us" }]}
+        image="/images/hero-about.webp"
       />
 
       <Section>
@@ -34,7 +35,6 @@ export default async function TeamPage() {
         </ul>
       </Section>
 
-      <CtaBand title="Work with our team" />
     </>
   );
 }

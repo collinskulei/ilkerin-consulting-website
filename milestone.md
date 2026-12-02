@@ -20,6 +20,7 @@ Rebuilding **ilkerinconsulting.com** from WordPress to a Node.js (Next.js) site 
 | M7 | SEO, performance and accessibility          | 🟡 Merged; Lighthouse re-check after deploy | –         |
 | M8 | Content migration, redirects and QA         | 🟡 Merged; owner sign-off of copy pending | –         |
 | M9 | Launch (DNS cutover) and decommission WP    | 🟡 Runbook ready (PR #8); owner to do the DNS steps | –         |
+| M9b | Match the original site structure           | 🟡 In review (PR #9) | –         |
 | M10 | Post-launch improvements                   | ⬜ Not started | –         |
 
 Legend: ⬜ Not started · 🟡 In progress · ✅ Done · ⛔ Blocked
@@ -378,6 +379,35 @@ Step-by-step guide: [docs/launch.md](docs/launch.md). Checks: `npm run check:lau
 
 **Done when:** the production domain serves the Next.js site, email still works and nothing regresses for 14 days.
 
+## M9b: Match the original site structure 🟡
+Requested by the owner on 2 December 2026: the menu and pages should be the original site's, with all the original content and photos.
+
+- [x] Menu: **Home, Our Capabilities, About Us (→ Our Team), Blog, Contact Us**, the same as the WordPress site plus Our Team. The "Book a free consultation" button stays in the header.
+- [x] Pages are back at their **original addresses**: `/our-capabilities`, `/about-us`, `/blog` (articles at `/blog/<slug>`, categories at `/blog/category/<slug>`) and `/contacts`. Our Team is `/about-us/our-team`. Old WordPress links to these pages now load directly, with no redirect.
+- [x] Copy taken word for word from the original pages (only the brand name is normalised to "Ilkerin Consulting"):
+  - **Home:** hero with "Explore our Solutions"; "Ilkerin Consulting, Your trusted navigator in the ever-changing financial landscape" with "View Services"; "Driving Excellence in the Digital Financial Services sector." with the four capabilities; "Industries We Serve"; "Get Started with a Free Consultation Today"; the clients; "What our clients say".
+  - **Our Capabilities:** the four capabilities, each with its original description and list.
+  - **About Us:** "Our mission is clear", the mission and "Our Values".
+  - **Contact Us:** the original form heading, Call Us, Email Us, Visit Us and Get Directions.
+  - **Footer:** the original about text, Quick Links and Recent Posts.
+- [x] Original photos restored, converted to WebP (11 images, 11–157 KB each): the home hero, the calculator photo, the four industry photos, and the page-header photos for Our Capabilities, About Us (also used on Our Team), Blog and Contact Us, plus the About Us mission image.
+- [x] Copy that had been drafted for the new site, not taken from the original, is removed:
+  - service summaries;
+  - one-line value descriptions and industry taglines;
+  - the "Our approach" section;
+  - the extra "Conflict Resolution and Mediation" list item;
+  - the Industries page and the four separate service pages;
+  - page introductions;
+  - the "Free consultation" box on Contact Us.
+- [x] Kept, because the site needs them: `/book-consultation` (the booking form), `/privacy` (the forms link to it), the map on Contact Us, and the clients and testimonials managed from the dashboard.
+- [x] Addresses used by earlier previews redirect permanently: `/about`, `/team`, `/services` and `/services/<slug>` (to the matching section of Our Capabilities), `/industries`, `/insights/*` and `/contact`. Sitemap, RSS feed, dashboard "View on site" links and the launch check script updated.
+- [x] Checked on a production build:
+  - **Links:** 0 broken.
+  - **Old WordPress addresses:** all 28 land on the right page.
+  - **SEO and accessibility audit:** 0 issues on all 13 pages at 1366px and 390px.
+- [ ] **Owner:** review the pages on the preview.
+- [ ] Paused: the "Follow a shilling" scroll animation (mockup kept on a local branch). It isn't part of the original site, so it waits for a decision after launch.
+
 ## M10: Post-launch improvements ⬜
 - [ ] Regular publishing schedule for Insights.
 - [ ] Real case studies (anonymised if needed).
@@ -410,3 +440,5 @@ Step-by-step guide: [docs/launch.md](docs/launch.md). Checks: `npm run check:lau
 | 2026-12-01 | M8 🟡 | Article facts re-checked and corrected (excise rates, DPO rule, Act names), all WordPress URLs and feeds redirected, RSS feed added, 0 broken links, tested in Chrome, Edge, Firefox and WebKit with real form submissions. Waiting on owner sign-off of the copy. In review (PR #7). |
 | 2026-12-01 | M8 merged | PR #7 merged. Copy sign-off by the owner still pending. |
 | 2026-12-01 | M9 🟡 | Launch runbook and check script. Found that email is hosted on the WordPress server, so MX, `mail` and SPF must change before cutover. HSTS limited to the main domain. In review (PR #8). |
+| 2026-12-02 | M9 merged | PR #8 merged. DNS steps are with the owner. |
+| 2026-12-02 | M9b 🟡 | Site restructured to match the original: menu Home / Our Capabilities / About Us → Our Team / Blog / Contact Us, original addresses, original copy and photos; drafted copy removed. In review (PR #9). |

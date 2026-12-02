@@ -2,28 +2,24 @@ import type { Metadata } from "next";
 import { withSocial } from "@/lib/seo";
 import { CategoryFilter } from "@/components/insights/category-filter";
 import { PostCard } from "@/components/insights/post-card";
-import { CtaBand } from "@/components/site/cta-band";
 import { PageHeader } from "@/components/site/page-header";
 import { Section } from "@/components/ui/section";
 import { getActiveCategories, getPublishedPosts } from "@/lib/insights";
 
 export const metadata: Metadata = withSocial({
-  title: "Insights",
+  title: "Blog",
   description:
     "Articles from Ilkerin Consulting on tax, compliance, data governance and pricing in Kenya's digital financial services sector.",
-  alternates: { canonical: "/insights" },
+  alternates: { canonical: "/blog" },
 });
 
-export default async function InsightsPage() {
+export default async function BlogPage() {
   const [posts, categories] = await Promise.all([getPublishedPosts(), getActiveCategories()]);
   const [featured, ...rest] = posts;
 
   return (
     <>
-      <PageHeader path="/insights"
-        title="Insights"
-        intro="Analysis and practical guidance on regulation, tax and technology in Kenya's financial sector."
-      />
+      <PageHeader path="/blog" title="Blog" image="/images/hero-blog.webp" />
 
       <Section>
         {posts.length === 0 ? (
@@ -43,7 +39,6 @@ export default async function InsightsPage() {
         )}
       </Section>
 
-      <CtaBand />
     </>
   );
 }

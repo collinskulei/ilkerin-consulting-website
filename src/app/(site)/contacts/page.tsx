@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/seo";
 import type { ReactNode } from "react";
-import { CalendarCheck, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/forms/contact-form";
 import { PageHeader } from "@/components/site/page-header";
-import { ButtonLink } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
-import { consultationCta } from "@/content/site";
 import { getSiteSettings, telHref } from "@/lib/site-settings";
 
 export const metadata: Metadata = withSocial({
-  title: "Contact us",
+  title: "Contact Us",
   description:
     "Contact Ilkerin Consulting in Nairobi. Call, email or visit us at Regent Court, Argwings Kodhek Road, or book a free consultation.",
-  alternates: { canonical: "/contact" },
+  alternates: { canonical: "/contacts" },
 });
 
 export default async function ContactPage() {
@@ -24,15 +22,15 @@ export default async function ContactPage() {
 
   return (
     <>
-      <PageHeader path="/contact"
-        title="Contact us"
-        intro="Talk to us about compliance, corporate finance, technology or people development. We usually reply within one working day."
-      />
+      <PageHeader path="/contacts" title="Contact Us" image="/images/hero-contact.webp" />
 
       <Section>
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
           <div className="rounded-xl border border-line p-6 sm:p-8">
-            <h2 className="text-2xl font-semibold">Send us a message</h2>
+            <h2 className="text-xl font-semibold leading-snug sm:text-2xl">
+              Thank you for your interest. Please fill out the form below to inquire about our work at Ilkerin
+              Consulting.
+            </h2>
             <p className="mt-2 text-muted">Fields marked * are required.</p>
             <div className="mt-8">
               <ContactForm />
@@ -40,7 +38,7 @@ export default async function ContactPage() {
           </div>
 
           <div className="space-y-8">
-            <ContactBlock icon={<Phone aria-hidden />} title="Call us">
+            <ContactBlock icon={<Phone aria-hidden />} title="Call Us">
               <ul className="space-y-1.5">
                 {settings.phones.map((p) => (
                   <li key={p}>
@@ -52,7 +50,7 @@ export default async function ContactPage() {
               </ul>
             </ContactBlock>
 
-            <ContactBlock icon={<Mail aria-hidden />} title="Email us">
+            <ContactBlock icon={<Mail aria-hidden />} title="Email Us">
               <ul className="space-y-1.5">
                 {settings.emails.map((e) => (
                   <li key={e}>
@@ -64,7 +62,7 @@ export default async function ContactPage() {
               </ul>
             </ContactBlock>
 
-            <ContactBlock icon={<MapPin aria-hidden />} title="Visit us">
+            <ContactBlock icon={<MapPin aria-hidden />} title="Visit Us">
               <address className="not-italic text-text">{settings.address}</address>
               <a
                 href={directionsUrl}
@@ -72,22 +70,10 @@ export default async function ContactPage() {
                 rel="noopener noreferrer"
                 className="mt-2 inline-block font-semibold text-brand-dark hover:underline"
               >
-                Get directions<span className="sr-only"> (opens Google Maps in a new tab)</span>
+                Get Directions<span className="sr-only"> (opens Google Maps in a new tab)</span>
               </a>
             </ContactBlock>
 
-            <div className="rounded-xl bg-ink p-6 text-white sm:p-8">
-              <div className="flex items-center gap-3">
-                <CalendarCheck aria-hidden className="size-6 text-brand-light" />
-                <h2 className="text-lg font-semibold text-white">Free consultation</h2>
-              </div>
-              <p className="mt-3 text-white/75">
-                Prefer to talk it through? Pick a date and we&apos;ll set up a call or meeting with the right specialist.
-              </p>
-              <ButtonLink href={consultationCta.href} className="mt-5">
-                {consultationCta.label}
-              </ButtonLink>
-            </div>
           </div>
         </div>
       </Section>
