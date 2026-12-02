@@ -421,7 +421,13 @@ Requested by the owner on 2 December 2026: the menu and pages should be the orig
   - When scrolling stops inside the hero, the page eases on to the next step in that direction. After the last step it scrolls normally, and scrolling up steps back. Dots show the current step. The header stays transparent throughout.
   - The rest of the page follows: the industries, the scrolling client-logo strip and the testimonials.
   - **Fallbacks:** with reduced motion or without JavaScript, one still frame shows with all seven pieces of content in order, and only 2 images load. Axe: 0 violations at desktop and phone width. The earlier handshake scene and drawn shilling story were replaced.
-- [ ] **Owner:** try the mock on a phone and a computer, and choose which effects to keep on the real home page.
+- [x] Second mock at `/preview/morph-home`: **"One Object, Six Forms"** (the owner's video). One object changes form for each capability and the forms come together as the business.
+  - The 16-second video, from 1.2 s when the ring is complete, is turned into 222 WebP frames at 15 per second: 1.9 MB at 1280×720 and 1.1 MB at 800 px for phones (`public/video/morph`).
+  - **The seven steps:** ring (hero heading) → compass (navigator) → seal on a document (Tax and Compliance) → data dashboard (Technology & Data) → rising bars (Corporate Finance) → bars become people (People Development) → the headquarters (free consultation). Each form is complete exactly where the scroll settles; the morphs play between steps.
+  - **Text is never over the video.** On laptops and larger screens in landscape, the text has the left column and the video the right. On phones and tablets the video sits above the text and only takes the height the text leaves. On short landscape phones the video is left out so the text keeps the screen.
+  - **Checked:** all 7 steps at 19 screen sizes (320×568 to 2560×1440, including landscape phones and tablets), in Chrome, plus phone, landscape phone and laptop in Safari's engine (WebKit) and Firefox. Every heading, paragraph, button and link is fully on screen, below the header, clear of the video and clickable. No sideways scrolling. Axe: 0 violations. Reduced motion shows all steps with the finished building as a still.
+  - Both mocks now share the step text (`components/motion/hero-steps.tsx`) and the sections below the hero.
+- [ ] **Owner:** try both mocks on a phone and a computer, and choose the hero for the real home page.
 
 ## M10: Post-launch improvements ⬜
 - [ ] Regular publishing schedule for Insights.
@@ -457,3 +463,4 @@ Requested by the owner on 2 December 2026: the menu and pages should be the orig
 | 2026-12-01 | M9 🟡 | Launch runbook and check script. Found that email is hosted on the WordPress server, so MX, `mail` and SPF must change before cutover. HSTS limited to the main domain. In review (PR #8). |
 | 2026-12-02 | M9 merged | PR #8 merged. DNS steps are with the owner. |
 | 2026-12-02 | M9b 🟡 | Site restructured to match the original: menu Home / Our Capabilities / About Us → Our Team / Blog / Contact Us, original addresses, original copy and photos; drafted copy removed. In review (PR #9). |
+| 2026-12-02 | M9b | Second animation mock (`/preview/morph-home`) with the owner's "One Object, Six Forms" video: one object morphs through the four capabilities into the business. Text and buttons tested visible and clickable at 19 screen sizes in Chrome, plus Safari's engine (WebKit) and Firefox. |

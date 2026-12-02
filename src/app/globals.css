@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Short screens (landscape phones): hero scenes shrink their type so every step still fits. */
+@custom-variant short (@media (max-height: 32rem));
+/* Short and narrower than a laptop: the morph hero drops its video and keeps the screen for text. */
+@custom-variant cramped (@media (max-height: 32rem) and (max-width: 63.99rem));
+/* Laptop-size and landscape: the morph hero puts text and video side by side. */
+@custom-variant wide (@media (min-width: 64rem) and (orientation: landscape));
+
 /* Ilkerin Consulting brand tokens — see milestone.md "Brand guide". */
 @theme {
   /* Contrast checked: brand-dark on white 4.88:1, brand-light on ink 5.11:1. */

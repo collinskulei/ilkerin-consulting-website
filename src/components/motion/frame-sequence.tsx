@@ -14,8 +14,10 @@ type FrameSequenceProps = {
    * Frame range for each step of the scene, e.g. [[0, 6], [6, 22], …]. Scroll progress is split into
    * equal parts, one per step, and each part plays its own range, so every step gets the same
    * scroll distance however long its part of the video is.
+   * A step can also be [from, settle, to]: the first half of its scroll plays from → settle and the
+   * second half settle → to, so the step's key frame shows at its middle, where scrolling settles.
    */
-  segments: [number, number][];
+  segments: ([number, number] | [number, number, number])[];
   /** Horizontal focus when the frame is cropped to cover the box (0 = left, 0.5 = centre, 1 = right). */
   focusX?: number;
   className?: string;
@@ -90,8 +92,9 @@ export function FrameSequence({
       const n = segments.length;
       const k = Math.min(n - 1, Math.floor(p * n));
       const local = Math.min(1, p * n - k);
-      const [from, to] = segments[k];
-      target = Math.round(from + local * (to - from));
+      const seg = segments[k];
+      const [from, settle, to] = seg.length === 3 ? seg : [seg[0], (seg[0] + seg[1]) / 2, seg[1]];
+      target = Math.round(local < 0.5 ? from + local * 2 * (settle - from) : settle + (local - 0.5) * 2 * (to - settle));
       draw();
     };
     scene.addEventListener("scene-progress", onProgress);
