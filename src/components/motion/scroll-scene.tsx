@@ -16,6 +16,12 @@ type ScrollSceneProps = {
   children: ReactNode;
   /** Marks the scene as the page hero, so the transparent header sits over it. */
   headerOverlay?: boolean;
+  /**
+   * Step positions (0–1 of the pinned distance). When the visitor stops scrolling inside the scene,
+   * the page eases on to the next step in the direction they were going, so each scroll reveals
+   * one step. Past the last step (or above the first) scrolling is left alone.
+   */
+  snapPoints?: number[];
 };
 
 /**
@@ -27,7 +33,15 @@ type ScrollSceneProps = {
  * With reduced motion (or without JavaScript) CSS lays the scene out as a normal static section
  * (globals.css, "Scroll scenes") and no animations are created.
  */
-export function ScrollScene({ height, tracks, className, stickyClassName, children, headerOverlay }: ScrollSceneProps) {
+export function ScrollScene({
+  height,
+  tracks,
+  className,
+  stickyClassName,
+  children,
+  headerOverlay,
+  snapPoints = [],
+}: ScrollSceneProps) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -59,20 +73,58 @@ export function ScrollScene({ height, tracks, className, stickyClassName, childr
       const distance = rect.height - window.innerHeight;
       const progress = distance > 0 ? Math.min(1, Math.max(0, -rect.top / distance)) : 0;
       for (const a of animations) a.currentTime = progress * DURATION;
+      // Other scene parts (e.g. FrameSequence) follow the same progress.
+      root.dispatchEvent(new CustomEvent("scene-progress", { detail: progress }));
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    // Step settling. Runs when scrolling stops ("scrollend", or a short pause where unsupported).
+    let settledAt = window.scrollY;
+    let idle = 0;
+    const settle = () => {
+      const y = window.scrollY;
+      const top = root.getBoundingClientRect().top + y;
+      const distance = root.offsetHeight - window.innerHeight;
+      const points = snapPoints.map((p) => Math.round(top + p * distance));
+      const delta = y - settledAt;
+      const near = points.find((p) => Math.abs(p - y) <= 4);
+      let target: number | undefined;
+      if (near === undefined && Math.abs(delta) > 4) {
+        target = delta > 0 ? points.find((p) => p > y) : [...points].reverse().find((p) => p < y);
+      }
+      // Only inside the pinned range, so the rest of the page scrolls normally.
+      if (target !== undefined && y > top - 4 && y < top + distance) {
+        window.scrollTo({ top: target, behavior: "smooth" });
+        settledAt = target;
+      } else {
+        settledAt = y;
+      }
+    };
+    const onScrollEnd = () => settle();
+    const onScrollIdle = () => {
+      clearTimeout(idle);
+      idle = window.setTimeout(settle, 140);
+    };
+    const hasScrollEnd = "onscrollend" in window;
+    if (snapPoints.length) {
+      if (hasScrollEnd) window.addEventListener("scrollend", onScrollEnd);
+      else window.addEventListener("scroll", onScrollIdle, { passive: true });
+    }
+
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("scrollend", onScrollEnd);
+      window.removeEventListener("scroll", onScrollIdle);
+      clearTimeout(idle);
       cancelAnimationFrame(frame);
       for (const a of animations) a.cancel();
     };
-  }, [tracks]);
+  }, [tracks, snapPoints]);
 
   return (
     <section

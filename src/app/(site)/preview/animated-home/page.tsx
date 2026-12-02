@@ -2,14 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { ClientMarquee } from "@/components/motion/client-marquee";
-import { HeroScene } from "@/components/motion/hero-scene";
-import { ShillingScene } from "@/components/motion/shilling-scene";
+import { CoinScene } from "@/components/motion/coin-scene";
 import { Reveal } from "@/components/motion/reveal";
-import { CtaBand } from "@/components/site/cta-band";
-import { serviceIcons } from "@/components/site/service-icons";
-import { ServiceCard, TestimonialCard } from "@/components/ui/card";
+import { TestimonialCard } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
-import { homeServiceOrder, industries, services } from "@/content/site";
+import { industries } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { getTestimonials } from "@/lib/showcase";
 
@@ -22,42 +19,13 @@ export const metadata: Metadata = {
 
 export default async function AnimatedHomeMock() {
   const testimonials = await getTestimonials();
-  const homeServices = homeServiceOrder.map((slug) => services.find((s) => s.slug === slug)!);
 
   return (
     <>
-      {/* 1. Opening scene, scrubbed by scroll: pinned photo zooms, heading lifts away,
-             "trusted navigator" rises in, the four capabilities arrive one by one. */}
-      <HeroScene />
-
-      {/* 3. Services: cards reveal one after another. */}
-      <MockSection id="services" tone="alt" title="Driving Excellence in the Digital Financial Services sector.">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {homeServices.map((s, i) => (
-            <Reveal key={s.slug} delay={i * 80} className="h-full">
-              <ServiceCard
-                href={`/our-capabilities#${s.slug}`}
-                title={s.title}
-                description={s.description}
-                icon={serviceIcons[s.slug]}
-              />
-            </Reveal>
-          ))}
-        </div>
-      </MockSection>
-
-      {/* 4. NEW: "Follow a shilling", scrubbed by scroll (scenes 1–2 of 5). */}
-      <section className="bg-surface pt-16 sm:pt-20 lg:pt-24">
-        <Container>
-          <Reveal className="max-w-2xl">
-            <h2 className="text-2xl font-semibold leading-tight sm:text-3xl">Follow a shilling</h2>
-            <p className="mt-4 text-lg text-muted">
-              Every digital loan touches four parts of a business. Keep scrolling to follow one through.
-            </p>
-          </Reveal>
-        </Container>
-      </section>
-      <ShillingScene />
+      {/* Hero: the coin video, scrubbed by scroll. Each scroll moves the coin past its next obstacle
+             and brings in one piece of the home page: the heading, "trusted navigator", the four
+             capabilities, then the free consultation. Replaces the hero, services and CTA sections. */}
+      <CoinScene />
 
       {/* 5. Industries: cards reveal in turn; photos zoom gently on hover. */}
       <MockSection title="Industries We Serve">
@@ -82,10 +50,6 @@ export default async function AnimatedHomeMock() {
           ))}
         </ul>
       </MockSection>
-
-      <Reveal>
-        <CtaBand />
-      </Reveal>
 
       {/* 6. Clients: a slowly scrolling logo strip instead of the grid (pauses on hover). */}
       <MockSection title="Discover the clients who trust Ilkerin Consulting for their professional consulting needs.">

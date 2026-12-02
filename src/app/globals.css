@@ -291,16 +291,9 @@
   }
 }
 
-/* "Follow a shilling" SVG parts transform around their own box. */
-:is(.fs-track, .fs-coin, .fs-ring, .fs-chip-1, .fs-chip-2, .fs-chip-3) {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.fs-track {
-  transform-origin: left center;
-}
+/* Hide the static fallback image while the scene animates. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .fs-track {
-    transform: scaleX(0);
+  .scene-static-only {
+    display: none;
   }
 }

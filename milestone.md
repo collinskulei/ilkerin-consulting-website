@@ -407,11 +407,19 @@ Requested by the owner on 2 December 2026: the menu and pages should be the orig
   - **SEO and accessibility audit:** 0 issues on all 13 pages at 1366px and 390px.
 - [ ] **Owner:** review the pages on the preview.
 - [x] Header (owner request): dark contact bar removed. The header sits transparently over each page's hero photo (white logo and links) and turns solid white once you scroll or open the phone menu. Pages without a hero photo (articles, booking, privacy) keep the solid header. Done in CSS (`:has()`), so there is no flash on load. Phone and email remain in the footer, on Contact Us and in the phone menu.
-- [x] Animation mock at `/preview/animated-home` (not linked, not indexed), rebuilt around **scroll-driven** animation (the owner asked for animation tied to scroll, not effects that play once). The animations follow the scroll position, forwards and backwards:
-  - **Opening scene** (pinned for about 1.6 screens of scrolling): the photo slowly zooms, the heading and buttons lift away, "Ilkerin Consulting, Your trusted navigator…" rises in, and the four capabilities arrive one by one. The header stays transparent until the scene ends.
-  - **"Follow a shilling"** (pinned for 2 screens): the track draws out and the KSh coin travels from the phone to the KRA gate and through it. The gate lights up, the tax notes pop out, and the caption changes from step 1 to step 2.
-  - Also on the page: sections and cards fade up as they appear, the industry photos zoom on hover, and the client logos scroll as a strip.
-  - **How it works:** the browser's own animation system, with the scroll position setting how far along each animation is. Only transform and opacity change. Visitors with reduced motion (or without JavaScript) get a normal static layout with all content visible. Axe reports 0 violations at desktop and phone width, and with reduced motion.
+- [x] Animation mock at `/preview/animated-home` (not linked, not indexed). **The hero is the owner's coin video, played by scroll.**
+  - The 10-second clip (`coin-plain-gold-orange-bars.mp4`) is turned into 154 WebP frames: 2.0 MB at 1200×900 for large screens, 1.4 MB at 800×600 for phones (`public/video/coin`). A canvas draws the frame that matches the scroll position, which stays smooth on phones, where seeking inside a video file stutters. The audio is dropped.
+  - **Each scroll reveals one step.** The coin moves to its next obstacle and one piece of the home page's own copy appears beside it:
+    1. Start: the hero heading and buttons.
+    2. Spikes: "Ilkerin Consulting, Your trusted navigator…".
+    3. Pendulums: Tax and Compliance.
+    4. Blade: Technology & Data.
+    5. Orange gates: Corporate Finance Advisory.
+    6. Glass panels: People Development.
+    7. Big coin: "Get Started with a Free Consultation Today".
+  - When scrolling stops inside the hero, the page eases on to the next step in that direction. After the last step it scrolls normally, and scrolling up steps back. Dots show the current step. The header stays transparent throughout.
+  - The rest of the page follows: the industries, the scrolling client-logo strip and the testimonials.
+  - **Fallbacks:** with reduced motion or without JavaScript, one still frame shows with all seven pieces of content in order, and only 2 images load. Axe: 0 violations at desktop and phone width. The earlier handshake scene and drawn shilling story were replaced.
 - [ ] **Owner:** try the mock on a phone and a computer, and choose which effects to keep on the real home page.
 
 ## M10: Post-launch improvements ⬜
