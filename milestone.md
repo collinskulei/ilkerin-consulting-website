@@ -406,7 +406,16 @@ Requested by the owner on 2 December 2026: the menu and pages should be the orig
   - **Old WordPress addresses:** all 28 land on the right page.
   - **SEO and accessibility audit:** 0 issues on all 13 pages at 1366px and 390px.
 - [ ] **Owner:** review the pages on the preview.
-- [ ] Paused: the "Follow a shilling" scroll animation (mockup kept on a local branch). It isn't part of the original site, so it waits for a decision after launch.
+- [x] Header (owner request): dark contact bar removed. The header sits transparently over each page's hero photo (white logo and links) and turns solid white once you scroll or open the phone menu. Pages without a hero photo (articles, booking, privacy) keep the solid header. Done in CSS (`:has()`), so there is no flash on load. Phone and email remain in the footer, on Contact Us and in the phone menu.
+- [x] Animation mock at `/preview/animated-home` (not linked, not indexed). It is a copy of the home page with:
+  - the hero photo settling from a slight zoom, with the heading and buttons rising in;
+  - sections and cards fading up as they scroll into view, one after another;
+  - the "Follow a shilling" scroll story (scenes 1–2) after the services;
+  - the industry photos zooming gently on hover;
+  - the client logos as a slowly scrolling strip that pauses on hover.
+
+  Only transform and opacity animate. Visitors who have turned motion off see still versions, and the content shows without JavaScript. Axe reports 0 violations at desktop and phone width.
+- [ ] **Owner:** try the mock on a phone and a computer, and choose which effects to keep on the real home page.
 
 ## M10: Post-launch improvements ⬜
 - [ ] Regular publishing schedule for Insights.

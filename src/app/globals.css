@@ -138,3 +138,228 @@
     margin-top: 0;
   }
 }
+
+/*
+ * Transparent header (see components/site/header.tsx).
+ * A page opts in by marking its hero with `data-header-overlay`: the header then overlaps the hero
+ * (negative margin) and is transparent with white text until the page scrolls (`data-scrolled` on
+ * <html>, set by ScrollState) or the phone menu opens. Unlayered so it overrides the utilities.
+ */
+:root:has(main [data-header-overlay]) .site-header {
+  margin-bottom: calc(-4.5rem - 1px); /* bar height + its 1px border */
+}
+
+.site-header-bar {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+:root:not([data-scrolled]):has(main [data-header-overlay]) .site-header:not(:has(.menu-toggle[aria-expanded="true"])) {
+  .site-header-bar {
+    background-color: transparent;
+    border-color: transparent;
+    backdrop-filter: none;
+  }
+  .logo-on-light {
+    display: none;
+  }
+  .logo-on-dark {
+    display: block;
+  }
+  .nav-link {
+    color: #fff;
+  }
+  .nav-link[data-active],
+  .nav-link:hover {
+    color: var(--color-brand-light);
+  }
+  .menu-toggle {
+    color: #fff;
+  }
+  .menu-toggle:hover {
+    background-color: rgb(255 255 255 / 0.1);
+  }
+}
+
+/*
+ * Motion (used by the animated home-page mock at /preview/animated-home).
+ * Only transform and opacity animate. Everything has a reduced-motion version.
+ */
+:root {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Scroll reveal: content fades up as it enters the viewport (components/motion/reveal.tsx).
+   Hidden only when scripts run, so the page still reads without JavaScript. */
+@media (scripting: enabled) {
+  .reveal:not([data-revealed]) {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.reveal {
+  transition:
+    opacity 600ms var(--ease-out-strong),
+    transform 600ms var(--ease-out-strong);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* Hero entrance on page load, staggered with --enter-delay. */
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+.hero-enter {
+  animation: enter-up 800ms var(--ease-out-strong) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+/* Hero photo settles from a slight zoom. */
+@keyframes settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+.hero-settle {
+  animation: settle 2400ms var(--ease-out-strong) both;
+}
+
+/* Client logo strip: constant scroll, pauses on hover/focus. The list is rendered twice. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee 50s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Photo cards: gentle zoom on hover (pointer devices only). */
+.photo-zoom {
+  transition: transform 500ms var(--ease-out-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .photo-zoom {
+    transform: scale(1.05);
+  }
+}
+
+/* "Follow a shilling" scroll story (components/site/follow-a-shilling.tsx): the component sets
+   data-step on the illustration (0 = start, 1 = loan sent, 2 = tax gate). */
+.fas-stage :is(.fas-coin, .fas-track, .fas-chip, .fas-ring) {
+  transform-box: fill-box;
+}
+.fas-track {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 600ms var(--ease-out-strong);
+}
+.fas-stage:is([data-step="1"], [data-step="2"]) .fas-track {
+  transform: scaleX(1);
+}
+.fas-coin {
+  transform-origin: center;
+  opacity: 0;
+  transform: translateX(0) scale(0.9);
+  transition:
+    transform 700ms var(--ease-in-out-strong),
+    opacity 300ms var(--ease-out-strong);
+}
+.fas-stage[data-step="1"] .fas-coin {
+  opacity: 1;
+  transform: translateX(118px) scale(1);
+}
+.fas-stage[data-step="2"] .fas-coin {
+  opacity: 1;
+  transform: translateX(292px) scale(1);
+}
+.fas-beam {
+  transition: fill 400ms ease;
+}
+.fas-stage[data-step="2"] .fas-beam {
+  fill: var(--color-brand-dark);
+}
+.fas-ring {
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(0.95);
+  transition:
+    transform 500ms var(--ease-out-strong),
+    opacity 500ms var(--ease-out-strong);
+}
+.fas-stage[data-step="2"] .fas-ring {
+  opacity: 1;
+  transform: scale(1);
+}
+.fas-chip {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    transform 450ms var(--ease-out-strong),
+    opacity 450ms var(--ease-out-strong);
+}
+.fas-stage[data-step="2"] .fas-chip {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 350ms; /* after the coin reaches the gate */
+}
+.fas-stage[data-step="2"] .fas-chip:nth-child(2) {
+  transition-delay: 430ms;
+}
+.fas-stage[data-step="2"] .fas-chip:nth-child(3) {
+  transition-delay: 510ms;
+}
+/* The step being illustrated gets an orange bar (text stays full contrast in every step). */
+.fas-step-body {
+  border-left: 3px solid var(--color-line);
+  padding-left: 1.25rem;
+  transition: border-color 300ms ease;
+}
+.fas-step[data-active="true"] .fas-step-body {
+  border-left-color: var(--color-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep fades, drop movement. */
+  .reveal:not([data-revealed]) {
+    transform: none;
+  }
+  .hero-enter {
+    animation-name: fade-in;
+    animation-duration: 300ms;
+  }
+  .hero-settle,
+  .marquee-track {
+    animation: none;
+  }
+  .marquee-track {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .marquee-track > [aria-hidden="true"] {
+    display: none;
+  }
+  .photo-zoom {
+    transition: none;
+  }
+  .fas-track,
+  .fas-coin,
+  .fas-ring,
+  .fas-chip {
+    transition-property: opacity;
+    transition-duration: 200ms;
+    transition-delay: 0ms !important;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

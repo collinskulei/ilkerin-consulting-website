@@ -26,7 +26,10 @@ export function PageHeader({ title, intro, breadcrumbs = [], path, image, childr
   const crumbs = [{ href: "/", label: "Home" }, ...breadcrumbs];
   const trail = path && typeof title === "string" ? [...crumbs, { href: path, label: title }] : null;
   return (
-    <section className={cn("relative isolate overflow-hidden", image ? "bg-ink text-white" : "border-b border-line bg-surface-alt")}>
+    <section
+      data-header-overlay={image ? "" : undefined}
+      className={cn("relative isolate overflow-hidden", image ? "bg-ink text-white" : "border-b border-line bg-surface-alt")}
+    >
       {image && (
         <>
           <Image src={image} alt="" fill sizes="100vw" preload className="-z-20 object-cover" />
@@ -47,7 +50,7 @@ export function PageHeader({ title, intro, breadcrumbs = [], path, image, childr
           }}
         />
       )}
-      <Container className={image ? "py-20 sm:py-24 lg:py-32" : "py-12 sm:py-16 lg:py-20"}>
+      <Container className={image ? "pb-20 pt-36 sm:pb-24 sm:pt-40 lg:pb-32 lg:pt-48" : "py-12 sm:py-16 lg:py-20"}>
         <nav aria-label="Breadcrumb" className={cn("mb-5 text-sm", image ? "text-white/80" : "text-muted")}>
           <ol className="flex flex-wrap items-center gap-1.5">
             {crumbs.map((c) => (

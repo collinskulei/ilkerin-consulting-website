@@ -32,10 +32,11 @@ export default async function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="relative isolate overflow-hidden bg-ink">
+      <section data-header-overlay className="relative isolate overflow-hidden bg-ink">
         <Image src="/images/hero-home.webp" alt="" fill sizes="100vw" preload className="-z-20 object-cover" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/90 via-ink/70 to-ink/40" />
-        <Container className="py-24 sm:py-32 lg:py-40">
+        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-ink/70 to-transparent" />
+        <Container className="pb-24 pt-40 sm:pb-32 sm:pt-48 lg:pb-40 lg:pt-56">
           <h1 className="max-w-3xl text-4xl font-semibold leading-[1.1] text-white sm:text-5xl lg:text-[3.5rem]">
             {settings.heroTitle}
           </h1>
