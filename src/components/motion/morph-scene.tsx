@@ -3,10 +3,14 @@ import { HERO_STEPS, HeroStepDots, HeroSteps, heroSnapPoints, heroStepTracks } f
 import { ScrollScene } from "./scroll-scene";
 
 /*
- * Hero scene built on "One Object, Six Forms" (public/video/morph: the 16 s video from 1.2 s, when
- * the ring is complete, at 15 fps: 222 WebP frames, 1280 and 800 px wide). One object changes form
- * for each capability and the forms come together as the business. Each step (see hero-steps.tsx)
- * plays [from, settle, to]: the form is complete at the middle of the step, where scrolling settles.
+ * Hero scene built on "One Object, Six Forms" (public/video/morph: every frame of the 16 s video at
+ * its original 1280×720 and 30 fps, 480 WebP frames at quality 90, which measures as practically
+ * identical to the source: SSIM 0.998). One object changes form for each capability and the forms
+ * come together as the business.
+ *
+ * Frames 0–36 (0–1.2 s, a point of light drawing the ring) play once when the page opens. After
+ * that each step (see hero-steps.tsx) plays [from, settle, to]: the form is complete at the middle
+ * of the step, where scrolling settles.
  *
  *   step  video time        form                                   text
  *   0     1.2–1.6 s         orange ring                            hero heading and buttons
@@ -17,14 +21,16 @@ import { ScrollScene } from "./scroll-scene";
  *   5     11.2–12.8–13.7 s  bars become people, linked             People Development
  *   6     13.7–15.5–16 s    everything forms the headquarters      free consultation
  */
+const FPS = 30;
+const INTRO = 36;
 const SEGMENTS: ([number, number] | [number, number, number])[] = [
-  [0, 6],
-  [6, 27, 35],
-  [35, 68, 75],
-  [75, 95, 111],
-  [111, 141, 150],
-  [150, 174, 188],
-  [188, 215, 221],
+  [36, 48],
+  [48, 90, 105],
+  [105, 171, 186],
+  [186, 225, 258],
+  [258, 318, 336],
+  [336, 384, 411],
+  [411, 465, 479],
 ];
 /** Scroll per step, in vh. */
 const STEP_VH = 90;
@@ -54,19 +60,20 @@ export function MorphScene() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- plain frame, same file as the sequence */}
           <img
-            src="/video/morph/l/215.webp"
+            src="/video/morph/465.webp"
             alt=""
             width={1280}
             height={720}
             className="scene-static-only aspect-video w-full object-cover"
           />
           <FrameSequence
-            large="/video/morph/l"
-            small="/video/morph/s"
-            count={222}
+            large="/video/morph"
+            count={480}
             frameWidth={1280}
             frameHeight={720}
             segments={SEGMENTS}
+            introFrames={INTRO}
+            fps={FPS}
             focusX={0.8}
             className="scene-motion-only absolute inset-0"
           />

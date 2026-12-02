@@ -81,8 +81,6 @@ export const industries: Industry[] = [
   { slug: "regulators", name: "Financial Service Sector Regulators", image: "/images/industry-regulators.webp" },
 ];
 
-/** Order of the service cards on the home page (the capabilities page uses the order above). */
-export const homeServiceOrder = ["corporate-finance", "technology-data", "tax-compliance", "people-development"];
 
 export const company = {
   intro:

@@ -213,6 +213,36 @@
   transition-delay: var(--reveal-delay, 0ms);
 }
 
+/* Zoom in on scroll: every content block below the fold grows in from 92% as it enters the
+   viewport (components/motion/scroll-zoom.tsx). Uses the separate `scale` property so it never
+   fights an element's own transform. The attribute is removed once the zoom ends, which hands the
+   element's own transitions (hover effects) back to it. */
+[data-zoom] {
+  transition:
+    opacity 700ms var(--ease-out-strong),
+    scale 700ms var(--ease-out-strong);
+  transition-delay: var(--zoom-delay, 0ms);
+}
+[data-zoom="out"] {
+  opacity: 0;
+  scale: 0.92;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Fade only, no growth. */
+  [data-zoom] {
+    transition: opacity 300ms ease;
+  }
+  [data-zoom="out"] {
+    scale: none;
+  }
+}
+@media print {
+  [data-zoom="out"] {
+    opacity: 1;
+    scale: none;
+  }
+}
+
 /* Client logo strip: constant scroll, pauses on hover/focus. The list is rendered twice. */
 @keyframes marquee {
   to {

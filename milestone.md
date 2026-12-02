@@ -40,8 +40,8 @@ Legend: ⬜ Not started · 🟡 In progress · ✅ Done · ⛔ Blocked
 | Admin | **Admin dashboard with email and password login** (Supabase Auth) |
 
 **Contact details (from the current site):**
-- Phones: +254 722 311 578 (main, used in header and footer), +254 181 625 428, +254 714 172 460, +254 752 588 674. All `tel:` links in `+254…` format.
-- Emails: info@ilkerinconsulting.com (main), info@iacentre.co.ke, labanmolonko@iacentre.co.ke, kamathilimukii@iacentre.co.ke
+- Phones: +254 181 625 428 (main, used in the footer, call band and booking page), +254 714 172 460, +254 752 588 674. (+254 722 311 578 removed at the owner's request, 2 Dec 2026.) All `tel:` links in `+254…` format.
+- Emails: info@ilkerinconsulting.com (main), info@iacentre.co.ke, kamathilimukii@iacentre.co.ke. (Laban Molonko's address removed at the owner's request, 2 Dec 2026.)
 - Address: I&A Centre, Regent Court, Block B, Argwings Kodhek Road, P.O Box 13542-00100, Nairobi, Kenya
 - The main phone and email go in the header, footer and structured data. The full list goes on `/contact`. All contact details are editable from the admin dashboard (site settings).
 
@@ -421,13 +421,16 @@ Requested by the owner on 2 December 2026: the menu and pages should be the orig
   - When scrolling stops inside the hero, the page eases on to the next step in that direction. After the last step it scrolls normally, and scrolling up steps back. Dots show the current step. The header stays transparent throughout.
   - The rest of the page follows: the industries, the scrolling client-logo strip and the testimonials.
   - **Fallbacks:** with reduced motion or without JavaScript, one still frame shows with all seven pieces of content in order, and only 2 images load. Axe: 0 violations at desktop and phone width. The earlier handshake scene and drawn shilling story were replaced.
-- [x] Second mock at `/preview/morph-home`: **"One Object, Six Forms"** (the owner's video). One object changes form for each capability and the forms come together as the business.
-  - The 16-second video, from 1.2 s when the ring is complete, is turned into 222 WebP frames at 15 per second: 1.9 MB at 1280×720 and 1.1 MB at 800 px for phones (`public/video/morph`).
-  - **The seven steps:** ring (hero heading) → compass (navigator) → seal on a document (Tax and Compliance) → data dashboard (Technology & Data) → rising bars (Corporate Finance) → bars become people (People Development) → the headquarters (free consultation). Each form is complete exactly where the scroll settles; the morphs play between steps.
-  - **Text is never over the video.** On laptops and larger screens in landscape, the text has the left column and the video the right. On phones and tablets the video sits above the text and only takes the height the text leaves. On short landscape phones the video is left out so the text keeps the screen.
-  - **Checked:** all 7 steps at 19 screen sizes (320×568 to 2560×1440, including landscape phones and tablets), in Chrome, plus phone, landscape phone and laptop in Safari's engine (WebKit) and Firefox. Every heading, paragraph, button and link is fully on screen, below the header, clear of the video and clickable. No sideways scrolling. Axe: 0 violations. Reduced motion shows all steps with the finished building as a still.
-  - Both mocks now share the step text (`components/motion/hero-steps.tsx`) and the sections below the hero.
-- [ ] **Owner:** try both mocks on a phone and a computer, and choose the hero for the real home page.
+- [x] **Home page hero: "One Object, Six Forms"** (the owner's video, chosen after trying both mocks; the coin mock stays at `/preview/animated-home`). One object changes form for each capability and the forms come together as the business.
+  - **Original resolution and quality:** every frame of the 16-second video at its original 1280×720 and 30 frames per second, 480 WebP frames at quality 90 (6.2 MB, `public/video/morph`). They measure as practically identical to the source video (SSIM 0.998, PSNR 47.8 dB). Every screen, phones included, gets the full-size frames. The opening (a point of light drawing the ring, 0–1.2 s) plays once when the page opens.
+  - Frames load coarse to fine, so any scroll position has a nearby frame early; with Data Saver on, only every 4th frame loads.
+  - **The seven steps:** ring (hero heading) → compass (navigator) → seal on a document (Tax and Compliance) → data dashboard (Technology & Data) → rising bars (Corporate Finance) → bars become people (People Development) → the headquarters (free consultation). Each form is complete exactly where the scroll settles.
+  - It replaces the old hero, "trusted navigator" and services sections, whose copy it shows step by step. Industries, the consultation band, clients and testimonials follow in their original order.
+  - **Text is never over the video.** On laptops and larger screens in landscape, the text has the left column and the video the right. On phones and tablets the video sits above the text. On short landscape phones the video is left out so the text keeps the screen.
+  - **Checked:** all 7 steps at 19 screen sizes (320×568 to 2560×1440), in Chrome, plus phone, landscape phone and laptop in Safari's engine (WebKit) and Firefox. Every heading, paragraph, button and link is on screen, below the header, clear of the video and clickable. The page h1 stays in place for screen readers and search engines whichever step shows.
+- [x] **Zoom in on scroll, site-wide** (`components/motion/scroll-zoom.tsx`): every content block below the fold (headings, paragraphs, cards, images, forms, buttons) grows in from 92% as it scrolls into view, one after another. Anything on the first screen is never hidden, and nothing is hidden without JavaScript. With reduced motion it only fades. Tested on 9 pages at phone and desktop size in Chrome, WebKit and Firefox: every block ends fully visible, no sideways scrolling, axe 0 violations.
+- [x] **Contact details:** +254 722 311 578 and Laban Molonko's email removed at the owner's request. +254 181 625 428 is now the main number (footer, call band, booking page, search data). Applied to the live settings (migration `20261207000000`); the contact form's messages and the confirmation email now take the main number from the settings.
+- [ ] **Owner:** check the new home page on a phone and a computer. For a sharper hero on large screens, a 1080p or 4K export of the same video can be dropped in.
 
 ## M10: Post-launch improvements ⬜
 - [ ] Regular publishing schedule for Insights.
@@ -464,3 +467,4 @@ Requested by the owner on 2 December 2026: the menu and pages should be the orig
 | 2026-12-02 | M9 merged | PR #8 merged. DNS steps are with the owner. |
 | 2026-12-02 | M9b 🟡 | Site restructured to match the original: menu Home / Our Capabilities / About Us → Our Team / Blog / Contact Us, original addresses, original copy and photos; drafted copy removed. In review (PR #9). |
 | 2026-12-02 | M9b | Second animation mock (`/preview/morph-home`) with the owner's "One Object, Six Forms" video: one object morphs through the four capabilities into the business. Text and buttons tested visible and clickable at 19 screen sizes in Chrome, plus Safari's engine (WebKit) and Firefox. |
+| 2026-12-02 | M9b | Morph hero on the real home page at the video's original resolution, frame rate and quality; zoom in on scroll across the site; +254 722 311 578 and Laban Molonko's email removed (+254 181 625 428 is now the main number). |

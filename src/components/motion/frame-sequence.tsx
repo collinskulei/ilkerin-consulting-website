@@ -3,9 +3,10 @@
 import { useEffect, useRef } from "react";
 
 type FrameSequenceProps = {
-  /** Folders of numbered frames (000.webp, 001.webp, …): large for big/retina screens, small for phones. */
+  /** Folder of numbered frames (000.webp, 001.webp, …) at full size. */
   large: string;
-  small: string;
+  /** Optional folder of smaller copies for small boxes (phones). Without it every screen gets `large`. */
+  small?: string;
   count: number;
   /** Size of the large frames, used for cover-fitting. */
   frameWidth: number;
@@ -18,12 +19,40 @@ type FrameSequenceProps = {
    * second half settle → to, so the step's key frame shows at its middle, where scrolling settles.
    */
   segments: ([number, number] | [number, number, number])[];
+  /**
+   * Frames before the first segment that play once, at `fps`, when the page opens at the top of the
+   * scene (an opening flourish). Scrolling during the intro hands control straight back to the scroll.
+   */
+  introFrames?: number;
+  fps?: number;
   /** Horizontal focus when the frame is cropped to cover the box (0 = left, 0.5 = centre, 1 = right). */
   focusX?: number;
   className?: string;
 };
 
 const frameUrl = (folder: string, i: number) => `${folder}/${String(i).padStart(3, "0")}.webp`;
+
+/**
+ * Loading order: the intro in sequence, then the rest coarse to fine (every 32nd frame, then every
+ * 16th, …), so wherever the visitor scrolls there is a near frame early. With Data Saver on, the
+ * finest levels are skipped (every 4th frame still loads).
+ */
+function loadOrder(count: number, intro: number, saveData: boolean) {
+  const order: number[] = [];
+  const seen = new Set<number>();
+  const add = (i: number) => {
+    if (i < count && !seen.has(i)) {
+      seen.add(i);
+      order.push(i);
+    }
+  };
+  for (let i = 0; i <= intro; i++) add(i);
+  for (let stride = 32; stride >= (saveData ? 4 : 1); stride /= 2) {
+    for (let i = intro; i < count; i += stride) add(i);
+  }
+  add(count - 1);
+  return order;
+}
 
 /**
  * Scroll-scrubbed video drawn frame by frame on a canvas that covers its box (like a background
@@ -38,6 +67,8 @@ export function FrameSequence({
   frameWidth,
   frameHeight,
   segments,
+  introFrames = 0,
+  fps = 30,
   focusX = 0.5,
   className,
 }: FrameSequenceProps) {
@@ -66,6 +97,7 @@ export function FrameSequence({
       const scale = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
       const w = img.naturalWidth * scale;
       const h = img.naturalHeight * scale;
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, (canvas.width - w) * focusX, (canvas.height - h) / 2, w, h);
       drawn = i;
       canvas.dataset.frame = String(i);
@@ -83,12 +115,31 @@ export function FrameSequence({
     const resize = new ResizeObserver(fit);
     resize.observe(canvas);
 
-    // Frame set: large unless the covered area is small enough for the 800 px frames.
+    // Frame set: large unless a small set exists and the covered area is small enough for it.
     const needed = Math.max(canvas.width, (canvas.height * frameWidth) / frameHeight);
-    const folder = needed > 900 ? large : small;
+    const folder = small && needed <= 900 ? small : large;
+
+    // Intro: plays once from frame 0 while the page is still at the top of the scene.
+    let introPlaying = introFrames > 0;
+    let introStart = 0;
+    let introRaf = 0;
+    const playIntro = (now: number) => {
+      if (!introPlaying) return;
+      introStart ||= now;
+      const f = Math.min(introFrames, Math.floor(((now - introStart) / 1000) * fps));
+      target = f;
+      draw();
+      if (f >= introFrames) introPlaying = false;
+      else introRaf = requestAnimationFrame(playIntro);
+    };
 
     const onProgress = (e: Event) => {
       const p = (e as CustomEvent<number>).detail;
+      if (introPlaying) {
+        if (p <= 0) return; // still at the top: let the intro run
+        introPlaying = false; // the visitor scrolled: follow the scroll from here
+        cancelAnimationFrame(introRaf);
+      }
       const n = segments.length;
       const k = Math.min(n - 1, Math.floor(p * n));
       const local = Math.min(1, p * n - k);
@@ -99,31 +150,45 @@ export function FrameSequence({
     };
     scene.addEventListener("scene-progress", onProgress);
 
-    // Load every frame in order, a few at a time.
+    // Load the frames a few at a time; the intro starts once its frames are in (or after 1.5 s).
+    const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    const order = loadOrder(count, introFrames, saveData);
     let cancelled = false;
     let next = 0;
+    let introLoaded = 0;
+    const startIntro = () => {
+      if (introPlaying && !introRaf) introRaf = requestAnimationFrame(playIntro);
+    };
+    const introTimer = window.setTimeout(startIntro, 1500);
     const loadNext = () => {
-      if (cancelled || next >= count) return;
-      const i = next++;
+      if (cancelled || next >= order.length) return;
+      const i = order[next++];
       const img = new Image();
       img.decoding = "async";
+      const done = () => {
+        if (cancelled) return;
+        if (i <= introFrames && ++introLoaded > introFrames) startIntro();
+        loadNext();
+      };
       img.onload = () => {
         if (cancelled) return;
         frames[i] = img;
         if (Math.abs(i - target) <= 2 || drawn === -1) draw();
-        loadNext();
+        done();
       };
-      img.onerror = loadNext;
+      img.onerror = done;
       img.src = frameUrl(folder, i);
     };
     for (let c = 0; c < 6; c++) loadNext();
 
     return () => {
       cancelled = true;
+      clearTimeout(introTimer);
+      cancelAnimationFrame(introRaf);
       resize.disconnect();
       scene.removeEventListener("scene-progress", onProgress);
     };
-  }, [large, small, count, frameWidth, frameHeight, segments, focusX]);
+  }, [large, small, count, frameWidth, frameHeight, segments, introFrames, fps, focusX]);
 
   return (
     <div aria-hidden className={className}>
@@ -131,8 +196,8 @@ export function FrameSequence({
       {/* eslint-disable-next-line @next/next/no-img-element -- must be the exact frame the canvas draws over */}
       <img
         src={frameUrl(large, 0)}
-        srcSet={`${frameUrl(small, 0)} 800w, ${frameUrl(large, 0)} 1200w`}
-        sizes="100vw"
+        srcSet={small ? `${frameUrl(small, 0)} 800w, ${frameUrl(large, 0)} 1200w` : undefined}
+        sizes={small ? "100vw" : undefined}
         alt=""
         fetchPriority="high"
         className="absolute inset-0 size-full object-cover"

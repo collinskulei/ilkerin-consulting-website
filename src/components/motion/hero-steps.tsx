@@ -91,9 +91,11 @@ export async function HeroSteps({ prefix, className }: { prefix: string; classNa
 
   const steps: ReactNode[] = [
     <>
-      <h1 className="text-3xl font-semibold leading-[1.1] text-white sm:text-4xl lg:text-5xl short:text-2xl">
+      {/* The page heading is the permanent h1 below; this is its display copy, which hides once
+             the visitor scrolls on. */}
+      <p aria-hidden className="font-heading text-3xl font-semibold leading-[1.1] text-white sm:text-4xl lg:text-5xl short:text-2xl">
         {settings.heroTitle}
-      </h1>
+      </p>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap short:mt-4">
         <ButtonLink href="/our-capabilities" size="lg">
           Explore our Solutions
@@ -135,6 +137,8 @@ export async function HeroSteps({ prefix, className }: { prefix: string; classNa
 
   return (
     <div className={cn("scene-stack", className)}>
+      {/* Always in the page, for screen readers and search engines, whichever step is showing. */}
+      <h1 className="sr-only">{settings.heroTitle}</h1>
       {steps.map((content, k) => (
         <div key={k} className={`${prefix}-step-${k} ${k > 0 ? "sc-in" : ""} self-center`}>
           {content}
